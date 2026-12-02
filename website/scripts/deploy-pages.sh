@@ -31,5 +31,5 @@ if git -C "$site" diff --cached --quiet; then
   echo "This build is already published."
   exit 0
 fi
-git -C "$site" commit -qm "Publish Workflow Studio from $rev"
+git -C "$site" commit -qm "Publish RebuttalFlow project page from $rev"
 git -C "$site" push origin HEAD:refs/heads/gh-pages

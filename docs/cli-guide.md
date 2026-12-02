@@ -22,7 +22,7 @@
 | `ui [--port 0] [--enable-agent-bridge]` | 三栏 loopback 审阅。默认划词只入队；启用桥接还需配置 `default_agent`，生成建议后须手工接受。 |
 | `share [--out review-pack.html] [--target R1]` | 导出供导师或合作者批注的 HTML。可重复 `--target` 只分享选择的评审和当前回复。标题显示草稿版本，批注仍用 `feedback import advisor-comments.json` 回收。 |
 
-隐藏维护入口：`state rebuild` 依据日志恢复派生文件；`mcp serve` 是 MCP 的 stdio 入口。`squeeze-check R1 --candidate short.md` 只验证候选稿，不修改草稿。
+先保存完整的证据稿（可超长）。只在需要压缩时，用 `review compress-check R1 --candidate short.md` 预检项目目录内的短稿模板，不修改原稿。看 `missing_locked_spans` 和 `removed_bindings`，逐题确认范围和结论；通过后才保存新版本，再运行全局 `check`。隐藏维护入口：`state rebuild` 恢复派生文件；`mcp serve` 为 stdio 入口；`squeeze-check` 保留为兼容别名。
 
 收到旧版本的批注后，用 `rebuttal feedback list --check-anchors` 核对开放批注的摘录。`anchors` 会报告 `present`、`multiple_matches`、`not_found` 或 `draft_missing`。重复或找不到的摘录需要作者定位。处理后用 `feedback resolve ID` 记为已采纳，或加 `--status dismissed` 记为已关闭。
 
@@ -49,3 +49,20 @@ confidence_scale: {min: 0, max: 100}
 原始字符串、数值、量表随评审快照冻结。未映射标签、越界值和冲突分母会阻止初始化，不会被当成低分；显式弃权不计分。默认翻盘区是范围中间三分之一（历史 5/10 分制保留原区间），是一种工作排序而非录用概率。带 `Official Review of Submission… by Reviewer …` 标头的网页复制文本可自动分段；请单独复制评审，勿混入决定和作者回复。
 
 用 `rebuttal state draft-diff R1` 查看这封回复最近两版渲染正文的行级差异。可用 `--from-version 1 --to-version 3 --json` 指定版本并查看字符数。版本 `0` 代表空白草稿。数字从当时保存的正文读取，源文件后来发生变化时仍可以核对原版。
+
+起草前用 `rebuttal review plan R1`（MCP: `get_context(kind="response_plan", id="R1")`）查看本评审逐问题的证据。先拆问题、关联资料，再读取原表比较条件；这不是自动科学质量评分。
+
+新工作区可以用 `rebuttal init reviews.md --client codex` 在导入后一次配置项目内的 Skill 和 MCP；Claude Code 和 Cursor 分别用 `claude`、`cursor`。已有工作区只运行 `rebuttal setup codex --write`。若已有客户端配置发生冲突，导入的工作区保留，按提示手动合并，不要重新初始化。
+
+讨论阶段，把授权的原生 JSON 放在论文目录（不要放进代码仓库）。`rebuttal review thread R1 forum.json` 只读当前评审线程，支持 `{reviews,discussion}` 或包含完整线程的 `{notes}`。以已导入的论坛和评审 note ID 匹配，分别标明作者和评审；不把公共评论、决定或 AC 讨论带入稿件。Markdown 导入没有原生 note ID，须由作者提供对应消息；只有首轮 reviews 的导出也不会凭空补出追问。要登记收到的新追问，仍需显式执行 `review add-followup`。
+
+历史复盘时，用 `review thread R1 forum.json --through NOTE_ID` 只读通往该条消息的回复链，不读取更晚的答复或旁支。MCP 对应 `get_context(kind="thread", id="R1", source_export="forum.json", through="NOTE_ID")`。
+
+首轮与讨论按**单条消息**计数。若各评审首轮表单相同，可在 `init` 时传 `--initial-invitation ID`，从 OpenReview 表单正文的 `maxLength` 设置首轮预算。不传时的会议预设不是官方限额。保留首轮导出；收到追问后，另写回复，不消耗也不扩大首轮预算。用下列命令分别检查渲染后的正文（包括 Markdown 表格）；各评审表单不同时逐一指定实际 ID：
+
+```sh
+rebuttal review check-message R1-initial.md "$REBUTTAL_INVITATION" rebuttal
+rebuttal review check-message R1-followup.md "$DISCUSSION_INVITATION" comment
+```
+
+两条命令均支持 `--invitation-export forms.json` 离线读取；受限表单也可显式使用 `--author-access` 读取环境中的 token。不会上传回复。无法取得对应表单时会报错，不借用公开评论、标题或往年上限。通过只代表长度满足表单要求，不代表当前允许提交。

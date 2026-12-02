@@ -94,6 +94,7 @@ def main() -> None:
         def run(args: list[str], stdin: str | None = None) -> str:
             result = subprocess.run(
                 args,
+                check=False,
                 cwd=root,
                 env=env,
                 input=stdin,

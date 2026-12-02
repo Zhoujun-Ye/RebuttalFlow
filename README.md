@@ -1,16 +1,26 @@
 # RebuttalFlow
 
-[中文](README.zh-CN.md) · [CLI guide](docs/cli-guide.md) · [v0.3 design](docs/design/lightweight-agent-exoskeleton-v0.3.md)
+**A shared local workspace for paper authors and coding agents. Connect each reviewer question to the evidence that supports, or limits, the answer.**
 
-Give Codex or Claude Code a memory for your rebuttal. Change a CSV, refresh every linked response, and catch over-budget text or anonymity slips before handoff. Advisors annotate one offline HTML file; their comments come back into the same workspace.
+[中文](README.zh-CN.md) · [Try it locally](#try-it-locally) · [CLI guide](docs/cli-guide.md) · [Author guide](docs/author-response-guide.md)
 
-![A public paper in the live review desk and offline annotation pack](docs/assets/review-walkthrough.gif)
+When a rerun falls from 78.4% to 70.0%, below a 72.6% baseline, changing the numbers is not enough. Two replies cite the same experiment; both conclusions need another read. RebuttalFlow refreshes their values and tables and flags the affected drafts for the author. This [reproducible example](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment) uses synthetic data, not a paper result.
 
-[Open the Noise2Same advisor pack](website/public/review-demo.html) · [Sources and scope](examples/public_evidence_audit/README.md). The responses are illustrative, not the original authors' rebuttal.
+![Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback](docs/assets/review-walkthrough.gif)
 
-## Try the desk first
+**Three links connect the first review to the final reply:**
 
-From the repository root with Python 3.11+ and `uv`, run the following. No OpenReview account, paper, or model key is needed. Open the printed loopback URL and select R1 to see its response and bound table.
+| Link | What the package preserves |
+| --- | --- |
+| **Review → next action** | A cross-session brief restores open questions and deadlines. Citation recon collects named papers for verification. A priority map groups overlapping concerns so authors can decide which comparison to run next. |
+| **Result → qualified answer** | Bind CSV or JSON cells and tables across replies. Save the full comparison, including controls and exceptions, then check a shorter candidate against locked facts, anonymity, syntax, coverage and the individual posting limit without overwriting the full draft. |
+| **Draft → independent review** | Inspect reviews and replies side by side. An advisor annotates passages in a standalone offline HTML file; the author imports the comments. A separate blind-review packet omits internal notes. The author submits the final local Markdown or TeX export. |
+
+[Feature diagram](docs/assets/rebuttalflow-features.png) · [Editable source](docs/assets/rebuttalflow-features.excalidraw) · [Download the public advisor pack](website/public/review-demo.html) (illustrative replies, not the paper authors’ rebuttal)
+
+## Try it locally
+
+From the repository root, with Python 3.11+ and `uv`, run the following. No paper, OpenReview account or model key is needed. New checkout? Run `git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git`, then `cd RebuttalFlow` first.
 
 ```sh
 uv tool install --from . rebuttalflow
@@ -19,37 +29,22 @@ uv run --no-project --with . python examples/lightweight_workspace_demo/run.py -
 rebuttal --project-dir "$demo" ui
 ```
 
+Open the printed localhost URL and select **R1** to inspect the reply and its bound table.
+
 ## Start your own rebuttal
 
 In a fresh paper directory, put your reviews in `reviews.md` with headings such as `# R1` and `# R2`. Then run:
 
 ```sh
-rebuttal init reviews.md
-rebuttal setup codex --write
-rebuttal brief
+rebuttal init reviews.md --client codex
 ```
 
-The brief should list your reviewers. For Claude Code, replace `codex` with `claude`. Trust the paper directory and approve the local MCP tools when prompted.
+Open the paper directory in the client; the first brief should list your reviewers. For Claude Code, replace `codex` with `claude`. Trust the paper directory and approve the local MCP tools when prompted.
 
-Reopen Codex in that directory and ask: “Restore my rebuttal brief, list each reviewer’s main concerns, and prepare local drafts. Do not submit.” For a private forum use a local export; append later questions with `rebuttal review add-followup R1 note.txt` without reinitializing.
+Reopen Codex there and ask: “Read the reviews, split their questions and link my results. Show R1's response plan, then draft a numbered reply with the matched baseline and measured result for each empirical question. Save the full evidence draft first; only then shorten it to the posting limit. Do not submit.” Inspect the same evidence with `rebuttal review plan R1`. For a private forum use a local export; append later questions with `rebuttal review add-followup R1 note.txt` without reinitializing.
 
-Use Markdown headings such as `# R1` and `# Reviewer 2`, or JSON records with `reviewer_id` and `raw_text`. Venue presets are editable starting budgets, not verified conference year rules. Set limits, deadline, submission date and forbidden terms in `.rebuttal/config.yaml`.
+RebuttalFlow runs locally as a CLI and review desk even without an agent. `setup` adds project-local MCP configuration and a Skill; it does not change global client settings. Set your venue's actual character limits, deadline, submission date, and forbidden terms in `.rebuttal/config.yaml`. Online recon sends citation queries to public services; use offline mode when needed.
 
-**The working loop.** Use the MCP tools to split verbatim concerns, rank shared work, investigate cited papers and save drafts. Bind local CSV or JSON data, for example `rebuttal metric bind M1 results.csv --issue R1-W1`. Write `{{metric:M1.ours_acc:.2f}}` or `{{table:M1}}` once; after an experiment changes, `rebuttal metric sync` rerenders every dependent letter and flags drift for author review.
+**Next session:** ask for the brief. After an experiment, run `rebuttal metric sync` and reread the affected conclusions. During discussion, `rebuttal review thread R1 forum.json` reads the matching author and reviewer replies from an authorized local export. This does not post or import anything.
 
-**The handoff.** `rebuttal check` checks UTF-16 length, syntax, anonymity, coverage and consistency, not scientific truth. `share` exports a standalone HTML annotation pack; `feedback import` returns the advisor's notes. `redteam prepare` produces a whitelisted blind packet without launching an agent. `export` writes local Markdown or optional TeX source. Only a human submits.
-
-**Development.** Python 3.11+, no embedded LLM SDK, database or Node runtime in the installed tool. Install `.[dev]`; run `pytest -q`, `ruff check .`, and `mypy src`. See [development entry](AGENTS.md) and the [offline demo](examples/lightweight_workspace_demo/README.md).
-
-v0.2 workspaces cannot be replayed by v0.3. Keep their original directory intact and initialize a new project from the source files. The former scheduler, publisher, manuscript compiler and historical demos are available in baseline commit `856235a`, not in the current CLI.
-
-## Citation
-
-```bibtex
-@software{rebuttalflow2026,
-  title  = {RebuttalFlow: An External Research Workflow Orchestration Framework},
-  author = {Zhoujun Ye},
-  year   = {2026},
-  url    = {https://github.com/Zhoujun-Ye/RebuttalFlow}
-}
-```
+See [Contributing](CONTRIBUTING.md) for development and verification. The installed package needs no Node runtime, database or embedded model key.

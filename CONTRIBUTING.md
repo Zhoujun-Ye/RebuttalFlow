@@ -44,11 +44,10 @@ mypy src
 pytest
 ```
 
-确保 `state` 与 `controller` 覆盖率达到 90%。涉及 `website/` 时同时运行前端与桥接检查：
+确保 `state` 与 `controller` 覆盖率达到 90%。涉及 `website/` 时同时运行前端与本地审阅台检查：
 
 ```sh
 (cd website && npm ci && npm run typecheck && npm run build && npm run test:ui)
-ruff check website/bridge
 pytest tests/test_v03_inspector.py
 ```
 

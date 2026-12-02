@@ -8,9 +8,9 @@ export function QuickstartCard() {
     [tab, set] = useState(0);
   const modes = [
     t("Offline demo", "离线演练"),
-    t("Evidence audit", "证据审计"),
-    t("Codex rehearsal", "Codex 演练"),
-    t("Local Web Studio", "本机 Web Studio"),
+    t("Advisor pack", "导师审阅页"),
+    t("Connect Codex", "接入 Codex"),
+    t("Local review desk", "本机审阅台"),
   ];
   return (
     <section id="quickstart" className="lower">
@@ -41,12 +41,12 @@ export function QuickstartCard() {
                   "从仓库根目录的 Python 3.11+ 虚拟环境启动。安装后离线运行，不会发帖。",
                 ),
                 t(
-                  "Check the sample draft against published results locally. No model call or submission.",
-                  "在本地用公开结果核验示意草稿，不调用模型，不会提交。",
+                  "From the installed checkout, build an offline advisor pack from public reviews and a published results table.",
+                  "在已安装的仓库根目录，用公开评审和论文结果表生成离线导师审阅页。",
                 ),
                 t(
-                  "In your paper directory, install the project-local Codex tools, then reopen Codex.",
-                  "在论文目录安装项目级工具，然后重新打开 Codex。",
+                  "In a new paper directory with reviews.md, import the reviews and configure Codex. For Claude Code, replace codex with claude.",
+                  "在含 reviews.md 的新论文目录中导入评审并配置 Codex。Claude Code 用户把 codex 换成 claude。",
                 ),
                 t(
                   "From an initialized paper directory, open the loopback response desk.",

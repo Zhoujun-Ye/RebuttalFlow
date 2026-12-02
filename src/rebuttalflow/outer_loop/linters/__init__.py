@@ -4,7 +4,7 @@ from typing import Any
 
 from rebuttalflow.controller.battle_map import drafted_targets
 from rebuttalflow.controller.project import Project, Projection
-from rebuttalflow.outer_loop.drafting.render import render
+from rebuttalflow.outer_loop.drafting.render import TOKEN, render
 from rebuttalflow.outer_loop.linters.anonymity import anonymity
 from rebuttalflow.outer_loop.linters.consistency import conflicts
 from rebuttalflow.outer_loop.linters.openreview_syntax import has_external_link, syntax
@@ -23,12 +23,26 @@ def check(
     if candidate is not None:
         if not target or target not in s.drafts:
             raise ValueError("Select an existing target for squeeze verification")
-        return squeeze(
-            s.drafts[target],
+        base = s.drafts[target]
+        report = squeeze(
+            base,
             candidate,
             s.metrics,
             c.common_char_limit if target == "common" else c.char_limit,
         )
+        text, ids, count = render(candidate, s.metrics)
+        preview = base.model_copy(
+            update={
+                "template_text": candidate,
+                "rendered_text": text,
+                "bound_metric_ids": ids,
+                "char_count": count,
+            }
+        )
+        # Run the normal target checks against a tentative replacement, without saving it.
+        s = s.model_copy(update={"drafts": {**s.drafts, target: preview}})
+    else:
+        report = None
     findings = []
 
     @cache
@@ -47,6 +61,7 @@ def check(
                 "message": message,
                 "severity": "warning"
                 if code in {"self_reference", "math_underscore", "inconsistent"}
+                or (candidate is not None and code == "stale")
                 else "error",
             }
         )
@@ -108,7 +123,25 @@ def check(
     for owner, msg in conflicts(s):
         if target in {None, owner}:
             flag(owner, "inconsistent", msg)
+    passed = not any(f["severity"] == "error" for f in findings)
+    if report is not None and candidate is not None:
+        return {
+            **report,
+            "passed": passed and report["passed"],
+            "findings": findings,
+            "base_version": base.version,
+            "saved_chars": base.char_count,
+            "chars_saved": base.char_count - report["current_chars"],
+            "removed_bindings": [
+                token
+                for token in dict.fromkeys(
+                    m[0] for m in TOKEN.finditer(base.template_text)
+                )
+                if token not in candidate
+            ],
+            "issues_to_recheck": base.issue_ids,
+        }
     return {
-        "passed": not any(f["severity"] == "error" for f in findings),
+        "passed": passed,
         "findings": findings,
     }
