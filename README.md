@@ -1,26 +1,100 @@
+<div align="center">
+
 # RebuttalFlow
 
-**A shared local workspace for paper authors and coding agents. Connect each reviewer question to the evidence that supports, or limits, the answer.**
+**Lightweight, local-first rebuttal workspace & MCP for Claude Code, Codex, and Cursor.**<br>
+Connect every reviewer question to live experiment results, exact posting limits, and offline advisor review — without losing context across sessions.
 
-[中文](README.zh-CN.md) · [Try it locally](#try-it-locally) · [CLI guide](docs/cli-guide.md) · [Author guide](docs/author-response-guide.md)
+<p>
+  <a href="https://zhoujun-ye.github.io/RebuttalFlow/"><strong>Project Page</strong></a> ·
+  <a href="https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html"><strong>Live Advisor Pack Demo</strong></a> ·
+  <a href="#quickstart"><strong>Quickstart</strong></a> ·
+  <a href="docs/cli-guide.md"><strong>CLI Guide</strong></a> ·
+  <a href="docs/author-response-guide.md"><strong>Author Guide</strong></a> ·
+  <a href="README.zh-CN.md"><strong>中文</strong></a>
+</p>
 
-When a rerun falls from 78.4% to 70.0%, below a 72.6% baseline, changing the numbers is not enough. Two replies cite the same experiment; both conclusions need another read. RebuttalFlow refreshes their values and tables and flags the affected drafts for the author. This [reproducible example](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment) uses synthetic data, not a paper result.
+<p>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-24624f?style=flat-square">
+  <img alt="MCP Native" src="https://img.shields.io/badge/MCP-10%20Tools-306c5c?style=flat-square">
+  <img alt="Local First" src="https://img.shields.io/badge/Local--First-.rebuttal%2F-49534d?style=flat-square">
+  <img alt="Zero Embedded LLM SDK" src="https://img.shields.io/badge/LLM%20SDK-None%20Required-5b6861?style=flat-square">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-24624f?style=flat-square"></a>
+</p>
 
-![Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback](docs/assets/review-walkthrough.gif)
+</div>
 
-**Three links connect the first review to the final reply:**
+---
 
-| Link | What the package preserves |
-| --- | --- |
-| **Review → next action** | A cross-session brief restores open questions and deadlines. Citation recon collects named papers for verification. A priority map groups overlapping concerns so authors can decide which comparison to run next. |
-| **Result → qualified answer** | Bind CSV or JSON cells and tables across replies. Save the full comparison, including controls and exceptions, then check a shorter candidate against locked facts, anonymity, syntax, coverage and the individual posting limit without overwriting the full draft. |
-| **Draft → independent review** | Inspect reviews and replies side by side. An advisor annotates passages in a standalone offline HTML file; the author imports the comments. A separate blind-review packet omits internal notes. The author submits the final local Markdown or TeX export. |
+<p align="center">
+  <a href="docs/assets/rebuttalflow-features.png">
+    <img src="docs/assets/rebuttalflow-features.png" alt="RebuttalFlow end-to-end feature map: cross-session brief, question triage, live CSV metric sync, safe compression, three-pane review desk, and offline advisor annotations" width="100%">
+  </a>
+  <br>
+  <sub>Full workflow from initial reviews to final local export · <a href="docs/assets/rebuttalflow-features.excalidraw">Editable Excalidraw source</a></sub>
+</p>
 
-[Feature diagram](docs/assets/rebuttalflow-features.png) · [Editable source](docs/assets/rebuttalflow-features.excalidraw) · [Download the public advisor pack](website/public/review-demo.html) (illustrative replies, not the paper authors’ rebuttal)
+## Why RebuttalFlow?
 
-## Try it locally
+Strong coding agents rarely fabricate numbers out of thin air anymore. What actually breaks during a stressful 7-day conference rebuttal is **cross-session amnesia, shifting experiment tables, brutal character limits, and messy advisor handoffs**:
 
-From the repository root, with Python 3.11+ and `uv`, run the following. No paper, OpenReview account or model key is needed. New checkout? Run `git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git`, then `cd RebuttalFlow` first.
+> When a late rerun drops from **78.4%** to **70.0%** — crossing below a **72.6%** baseline — updating the number is not enough. Two reviewer letters cite that experiment, and both conclusions now need a second look. RebuttalFlow refreshes every bound value and table together and flags the affected drafts for the author to revisit. *(See the [reproducible synthetic example](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment).)*
+
+| Pain point during a 7-day rebuttal | Plain coding agent chat | Coding agent + **RebuttalFlow** |
+| --- | --- | --- |
+| **Multi-day / multi-window sessions** | Re-paste reviews and re-explain progress every morning | **`rebuttal brief`** restores open issues, stances, deadlines & char budgets in one call |
+| **Missing papers cited by reviewers** | Manually hunt arXiv, check publication dates & GitHub repos | **`rebuttal recon`** extracts named papers, checks contemporaneous dates & public code |
+| **Late reruns & new seeds** | Hunt and edit hardcoded numbers across Common, R1, and R3 | **`rebuttal metric sync`** updates `{{metric:...}}` / `{{table:...}}` everywhere & flags drift |
+| **OpenReview character limits** | LLMs miscount chars or silently drop key baselines when shortening | **Full draft first + `compress-check`** verifies exact UTF-16 length & locked facts |
+| **Advisor & co-author review** | Trade messy Word/WeChat notes and translate them back to the agent | **`rebuttal share`** exports a single offline HTML file; annotations import cleanly back to the agent |
+| **Submission safety** | Spot-check `\cite{}`, broken tables, or identity leaks by eye | **`rebuttal check`** catches syntax bugs, anonymity leaks, missing answers & cross-reply drift |
+
+---
+
+## Core Features
+
+### 1. Cross-Session Memory (`rebuttal brief`)
+Open a fresh Claude Code, Codex, or Cursor session on Day 4 and restore the entire rebuttal state immediately — pending high-leverage issues, reviewer stances, remaining character budgets, synced metric alerts, and open advisor comments — without re-pasting yesterday's chat.
+
+### 2. Citation Recon & Priority Map (`rebuttal recon` · `rebuttal map`)
+- **Citation Recon**: Extracts papers mentioned in reviews and queries public metadata (arXiv / Semantic Scholar / GitHub, with `--offline` mode) to track abstracts, contemporaneous publication dates, and official code repositories under `.rebuttal/refs/`.
+- **ROI Priority Map**: Groups overlapping reviewer concerns (`overlap_group`) and ranks work into four actionable buckets — *PDF-grounded clarifications*, *shared high-leverage experiments*, *citation comparisons*, and *scope boundaries* — so one experiment can answer multiple reviewers.
+
+### 3. Live CSV / JSON Metric Binding (`rebuttal metric bind` · `sync`)
+Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embed `{{metric:M1.ours_acc:.2f}}` or `{{table:M1}}` in your response templates. Whenever a script finishes a new seed or baseline, `rebuttal metric sync` refreshes every linked reply automatically and flags claim-strength drift for human review.
+
+### 4. Write Full, Compress Safely & Pre-Flight Check (`rebuttal check` · `review compress-check`)
+- **Evidence-first drafting**: Inspect every reviewer's verbatim questions and linked evidence with `rebuttal review plan R1`, save the complete response first, and test shorter candidates via `review compress-check` without overwriting the full draft.
+- **Deterministic pre-flight**: Verifies exact **UTF-16 OpenReview character counts** per posting form (`review check-message`), preserves `locked_spans`, catches leftover LaTeX macros (`\cite{}`, `\ref{}`, unbalanced `$`, broken Markdown tables), scans for **anonymity leaks** (emails, local paths, personal GitHub links, custom `forbidden_terms`), and checks coverage and cross-reply consistency.
+
+### 5. Three-Pane Review Desk & Offline Advisor Pack (`rebuttal ui` · `share` · `feedback`)
+- **Local Review Desk (`rebuttal ui`)**: A zero-Node, loopback-only three-pane workspace showing reviews + frozen submission PDF links on the left, live-rendered replies with metric hover cards and character budget bars in the middle, and passage-level feedback (plus optional local CLI agent suggestions) on the right.
+- **Offline Advisor Pack (`rebuttal share`)**: Generates a **standalone, zero-network HTML file** ([preview the public demo](website/public/review-demo.html)) you can send over Slack, WeChat, or email. Your advisor highlights passages, writes inline comments, and exports `advisor-comments.json` — import it via `rebuttal feedback import` and let your agent apply every note cleanly.
+
+### 6. Blinded Red-Team & Multi-Round Discussion (`redteam` · `review add-followup` · `thread`)
+- **Blinded Critique (`rebuttal redteam prepare`)**: Builds a strict whitelist critique packet containing only the frozen PDF reference, original review, and rendered reply — stripping internal notes and chat history to fight model sycophancy.
+- **Multi-Round Discussions**: Append later reviewer questions without reinitializing (`rebuttal review add-followup R1 note.txt`) and inspect local authorized forum threads (`rebuttal review thread R1 forum.json`).
+- **Local Export Only (`rebuttal export`)**: Exports clean per-reviewer `.md` files or a `one-page-tex` skeleton. No OpenReview write credentials, no accidental posting — **only the author submits**.
+
+---
+
+## Recorded Walkthrough
+
+<p align="center">
+  <img src="docs/assets/review-walkthrough.gif" alt="Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback" width="92%">
+  <br>
+  <sub>End-to-end local run: restore brief → triage & bind CSV → sync rerun drift → check & compress → import advisor feedback</sub>
+</p>
+
+---
+
+## Quickstart
+
+Requires **Python 3.11+** (no Node runtime, external database, or embedded LLM API key needed).
+
+### Option A: Try the Offline Demo in 60 Seconds
+
+No paper, OpenReview account, or API key required. From the repository root (`git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git && cd RebuttalFlow`):
 
 ```sh
 uv tool install --from . rebuttalflow
@@ -29,22 +103,86 @@ uv run --no-project --with . python examples/lightweight_workspace_demo/run.py -
 rebuttal --project-dir "$demo" ui
 ```
 
-Open the printed localhost URL and select **R1** to inspect the reply and its bound table.
+Open the printed `http://127.0.0.1:...` URL and select **R1** to inspect the reply, bound CSV table, character budget, and pre-flight signals.
 
-## Start your own rebuttal
+### Option B: Start on Your Own Paper
 
-In a fresh paper directory, put your reviews in `reviews.md` with headings such as `# R1` and `# R2`. Then run:
+In your paper directory, save reviews in `reviews.md` using headings like `# R1`, `# R2` (or an exported JSON file), then initialize and wire your coding agent in one command:
 
 ```sh
-rebuttal init reviews.md --client codex
+rebuttal init reviews.md --pdf submission.pdf --venue iclr --client codex
 ```
 
-Open the paper directory in the client; the first brief should list your reviewers. For Claude Code, replace `codex` with `claude`. Trust the paper directory and approve the local MCP tools when prompted.
+*(For Claude Code or Cursor, replace `codex` with `claude` or `cursor`. Project-local MCP config and Skill only — global client settings are never modified.)*
 
-Reopen Codex there and ask: “Read the reviews, split their questions and link my results. Show R1's response plan, then draft a numbered reply with the matched baseline and measured result for each empirical question. Save the full evidence draft first; only then shorten it to the posting limit. Do not submit.” Inspect the same evidence with `rebuttal review plan R1`. For a private forum use a local export; append later questions with `rebuttal review add-followup R1 note.txt` without reinitializing.
+Then reopen your coding agent in that directory and paste:
 
-RebuttalFlow runs locally as a CLI and review desk even without an agent. `setup` adds project-local MCP configuration and a Skill; it does not change global client settings. Set your venue's actual character limits, deadline, submission date, and forbidden terms in `.rebuttal/config.yaml`. Online recon sends citation queries to public services; use offline mode when needed.
+```text
+Read the reviews, split their questions and link my results. Show R1's response plan, then draft a numbered reply with the matched baseline and measured result for each empirical question. Save the full evidence draft first; only then shorten it to the posting limit. Do not submit.
+```
 
-**Next session:** ask for the brief. After an experiment, run `rebuttal metric sync` and reread the affected conclusions. During discussion, `rebuttal review thread R1 forum.json` reads the matching author and reviewer replies from an authorized local export. This does not post or import anything.
+**Everyday commands across the rebuttal week:**
 
-See [Contributing](CONTRIBUTING.md) for development and verification. The installed package needs no Node runtime, database or embedded model key.
+```sh
+rebuttal brief                              # Day 2+: restore compact state in a new session
+rebuttal recon run --offline                # Extract cited missing papers (drop --offline to query public metadata)
+rebuttal map                                # View 4-bucket ROI priority map
+rebuttal review plan R1                     # Inspect R1's verbatim questions & linked evidence
+rebuttal metric sync                        # Refresh all bound drafts after an experiment rerun
+rebuttal check                              # Exact char limit, syntax, anonymity, coverage & drift check
+rebuttal share --out review-pack.html       # Export standalone offline HTML for advisor annotations
+rebuttal feedback import advisor-notes.json # Bring advisor comments back for your agent
+rebuttal review add-followup R1 note.txt    # Append round-2 reviewer questions without reinitializing
+rebuttal export --format openreview         # Export clean local Markdown (or --format one-page-tex)
+```
+
+---
+
+<details>
+<summary><strong>Reference: CLI Commands, 10 MCP Tools &amp; <code>.rebuttal/</code> Layout</strong></summary>
+
+### Top-Level CLI Commands
+| Command | Purpose |
+| --- | --- |
+| `rebuttal init` | Initialize `.rebuttal/`, import reviews, register frozen PDF & optional `--client` MCP/Skill |
+| `rebuttal setup` | Preview or write project-local MCP config & thin Skill (`codex` / `claude` / `cursor`) |
+| `rebuttal brief` | Emit a compact cross-session status brief (`--json` or Markdown) |
+| `rebuttal map` | Rank concerns across 4 ROI buckets (`pdf_refute`, `experiments`, `citation_clarify`, `boundaries`) |
+| `rebuttal recon` | `run` / `list` / `add` missing paper metadata & public code lookups |
+| `rebuttal metric` | `bind` / `sync` / `list` local CSV/JSON result cards & live table bindings |
+| `rebuttal review` | `plan` / `add-followup` / `thread` / `check-message` / `compress-check` |
+| `rebuttal check` | Deterministic pre-flight check (UTF-16 chars, locked spans, syntax, anonymity, coverage, drift) |
+| `rebuttal ui` | Launch loopback three-pane review desk (`--enable-agent-bridge` for optional local CLI edits) |
+| `rebuttal share` | Export offline advisor HTML pack (paired with `feedback import/list/resolve` & `redteam prepare/run`) |
+| `rebuttal export` | Export checked local replies (`openreview` Markdown or `one-page-tex`) |
+
+### 10 MCP Tools Exposed to Coding Agents
+`rebuttal_brief` · `get_context` · `upsert_issues` · `get_battle_map` · `recon_references` · `bind_metric` · `sync_metrics` · `save_draft` · `check_preflight` · `manage_feedback`
+
+### Local `.rebuttal/` Directory Structure
+```text
+.rebuttal/
+├── config.yaml              # Venue limits, deadline, submission date, frozen_pdf_path, forbidden_terms
+├── state/
+│   ├── events.jsonl         # Append-only audit log (replayable via `rebuttal state rebuild`)
+│   └── snapshot.json        # Atomic state projection
+├── reviews/raw_snapshot.json # Immutable original reviews & follow-ups
+├── refs/                    # Citation recon index & per-paper Markdown cards
+├── metrics/                 # Bound CSV/JSON MetricCards & rendered tables
+├── drafts/                  # Full templates (*.tmpl.md) & rendered outputs (*.rendered.md)
+└── feedback/                # Advisor annotations & blinded red-team findings
+```
+
+</details>
+
+## Safety & Design Boundaries
+
+- **File-first & transparent**: All state lives in `.rebuttal/` as plain JSON, JSONL, YAML, and Markdown. Frozen submission PDFs and verbatim review quotes are treated as read-only untrusted data.
+- **No lock-in**: Runs locally as a CLI and review desk even without an agent. Tune venue limits, deadlines, submission dates, and anonymity `forbidden_terms` in `.rebuttal/config.yaml`.
+- **Privacy & control**: Online citation recon only sends reference titles/IDs to public APIs (use `--offline` anytime). Final replies are exported locally — RebuttalFlow never posts to OpenReview on your behalf.
+
+## Documentation & Contributing
+
+- [CLI Guide](docs/cli-guide.md) · [Author Response Guide](docs/author-response-guide.md) · [v0.3 Design Spec](docs/design/lightweight-agent-exoskeleton-v0.3.md) · [All Docs](docs/README.md)
+- Development & verification instructions live in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+- Released under the [MIT License](LICENSE).
