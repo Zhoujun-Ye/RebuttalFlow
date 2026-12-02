@@ -15,6 +15,7 @@ Connect every reviewer question to live experiment results, exact posting limits
 </p>
 
 <p>
+  <a href="https://pypi.org/project/rebuttalflow/"><img alt="RebuttalFlow on PyPI" src="https://img.shields.io/pypi/v/rebuttalflow?style=flat-square"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-24624f?style=flat-square">
   <img alt="MCP Native" src="https://img.shields.io/badge/MCP-10%20Tools-306c5c?style=flat-square">
   <img alt="Local First" src="https://img.shields.io/badge/Local--First-.rebuttal%2F-49534d?style=flat-square">
@@ -23,6 +24,16 @@ Connect every reviewer question to live experiment results, exact posting limits
 </p>
 
 </div>
+
+## Quickstart
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this in the directory containing your `reviews.md` (one heading per reviewer: `# R1`, `# R2`, …). No Git clone or API key is needed:
+
+```sh
+uvx rebuttalflow init reviews.md --client claude
+```
+
+For Codex or Cursor, replace `claude` with `codex` or `cursor`. This imports your reviews and sets up the MCP server and Skill for **this project only**. [Start your first response](#draft-your-first-response).
 
 ---
 
@@ -69,7 +80,7 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 ### 5. Three-Pane Review Desk & Offline Advisor Pack (`rebuttal ui` · `share` · `feedback`)
 - **Local Review Desk (`rebuttal ui`)**: A zero-Node, loopback-only three-pane workspace showing reviews + frozen submission PDF links on the left, live-rendered replies with metric hover cards and character budget bars in the middle, and passage-level feedback (plus optional local CLI agent suggestions) on the right.
-- **Offline Advisor Pack (`rebuttal share`)**: Generates a **standalone, zero-network HTML file** ([preview the public demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)) you can send over Slack, WeChat, or email. Your advisor highlights passages, writes inline comments, and exports `advisor-comments.json` — import it via `rebuttal feedback import` and let your agent apply every note cleanly.
+- **Offline Advisor Pack (`rebuttal share`)**: Send your advisor [a single HTML file](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html). Both the pack and the local desk render inline and display math with bundled KaTeX, without a network connection. Your advisor can select an equation and comment on it; importing `advisor-comments.json` links the note back to the original TeX.
 
 ### 6. Blinded Red-Team & Multi-Round Discussion (`redteam` · `review add-followup` · `thread`)
 - **Blinded Critique (`rebuttal redteam prepare`)**: Builds a strict whitelist critique packet containing only the frozen PDF reference, original review, and rendered reply — stripping internal notes and chat history to fight model sycophancy.
@@ -88,17 +99,9 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 ---
 
-## Quickstart
+## Draft Your First Response
 
-Requires **Python 3.11+** (no Node runtime, external database, or embedded LLM API key needed).
-
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this in the directory containing your `reviews.md` (use headings such as `# R1`, `# R2`). No repository checkout is needed:
-
-```sh
-uvx rebuttalflow init reviews.md --client claude
-```
-
-For Codex or Cursor, use `--client codex` or `--client cursor`. This installs the MCP configuration and Skill **only in this project**. Add `--pdf submission.pdf` to register your frozen submission. No reviews handy? [Open the advisor demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html) or [run the synthetic walkthrough](https://github.com/Zhoujun-Ye/RebuttalFlow/tree/main/examples/lightweight_workspace_demo).
+To register a frozen submission, add `--pdf submission.pdf` to the [initialization command](#quickstart). No reviews handy? [Open the advisor demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html) or [run the synthetic walkthrough](https://github.com/Zhoujun-Ye/RebuttalFlow/tree/main/examples/lightweight_workspace_demo).
 
 Then reopen your coding agent in that directory and paste:
 
@@ -108,7 +111,7 @@ Read the reviews, split their questions and link my results. Show R1's response 
 
 **Everyday commands across the rebuttal week:**
 
-Use `uvx rebuttalflow` in place of `rebuttal`, or install the persistent shortcut once with `uv tool install rebuttalflow`. Both the local desk and the single-file advisor pack render `$...$` and `$$...$$` with bundled KaTeX; no CDN, web fonts, or Node runtime is needed.
+Use `uvx rebuttalflow` in place of `rebuttal`, or install the persistent shortcut once with `uv tool install rebuttalflow`.
 
 ```sh
 rebuttal brief                              # Day 2+: restore compact state in a new session

@@ -15,6 +15,7 @@
 </p>
 
 <p>
+  <a href="https://pypi.org/project/rebuttalflow/"><img alt="RebuttalFlow 的 PyPI 版本" src="https://img.shields.io/pypi/v/rebuttalflow?style=flat-square"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-24624f?style=flat-square">
   <img alt="MCP Native" src="https://img.shields.io/badge/MCP-10%20Tools-306c5c?style=flat-square">
   <img alt="Local First" src="https://img.shields.io/badge/Local--First-.rebuttal%2F-49534d?style=flat-square">
@@ -23,6 +24,16 @@
 </p>
 
 </div>
+
+## 快速开始
+
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后，在含有 `reviews.md` 的论文目录运行下面一行（用 `# R1`、`# R2` 等标题区分审稿人）。不用克隆仓库，也不需要 API Key：
+
+```sh
+uvx rebuttalflow init reviews.md --client claude
+```
+
+Codex 或 Cursor 用户把 `claude` 换成 `codex` 或 `cursor`。这条命令导入评审，并且**只为当前项目**配置 MCP 和 Skill。[接下来写第一条回复](#写第一条回复)。
 
 ---
 
@@ -69,7 +80,7 @@
 
 ### 5. 三栏本机审阅台与单文件离线导师批注（`rebuttal ui` · `share` · `feedback`）
 - **三栏审阅驾驶舱（`rebuttal ui`）**：零 Node 运行时依赖、仅监听 `127.0.0.1` 的本地审阅台——左栏对照审稿原话与冻结 PDF 锚点，中栏实时预览回复、字符进度条与活数字来源徽章，右栏支持划词排队改稿指令（及可选本机 CLI Agent 建议 diff）。
-- **单文件离线导师审阅页（`rebuttal share`）**：一键导出**零外链、可离线直接双击打开的单文件 HTML**（[点此预览公开演示页](website/public/review-demo.html)），直接发微信/邮件给导师。导师划词写完批注导出 `advisor-comments.json`，作者用 `rebuttal feedback import` 导回，Agent 即可逐条精准改稿并闭环。
+- **单文件离线导师审阅页（`rebuttal share`）**：发给导师的只有[一个 HTML 文件](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)。导师页和本机审阅台都用内置 KaTeX 离线渲染行内和独立公式。导师可以直接选中公式写批注；将 `advisor-comments.json` 导回项目后，批注仍能定位到原始 TeX。
 
 ### 6. 隔离红队盲测与多轮讨论追问（`redteam` · `review add-followup` · `thread`）
 - **信息隔离红队（`rebuttal redteam prepare`）**：按白名单构造仅含冻结 PDF 参考、对应审稿原话与最终回复的盲测包，屏蔽内部草稿历史与导师笔记，从独立审稿人或 AC 视角挑出避重就轻与口径矛盾。
@@ -88,17 +99,9 @@
 
 ---
 
-## 快速开始
+## 写第一条回复
 
-仅需 **Python 3.11+**（无需 Node 运行时、无需外部数据库、无需内置模型 API Key）。
-
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后，在含有 `reviews.md` 的论文目录运行下面一行（用 `# R1`、`# R2` 区分审稿人）。不用克隆仓库：
-
-```sh
-uvx rebuttalflow init reviews.md --client claude
-```
-
-Codex 和 Cursor 分别用 `--client codex` 和 `--client cursor`。命令只在当前项目写入 MCP 配置与 Skill；可加 `--pdf submission.pdf` 登记冻结稿。手头没有审稿意见？可以直接[体验导师审阅页](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)，或[运行离线合成演练](examples/lightweight_workspace_demo/README.md)。
+需要登记冻结的投稿 PDF，可以在[初始化命令](#快速开始)末尾加 `--pdf submission.pdf`。手头没有审稿意见？可以直接[体验导师审阅页](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)，或[运行离线合成演练](examples/lightweight_workspace_demo/README.md)。
 
 在该目录重新打开你的 Coding Agent，直接发送：
 
@@ -108,7 +111,7 @@ Codex 和 Cursor 分别用 `--client codex` 和 `--client cursor`。命令只在
 
 **Rebuttal 期间高频常用命令：**
 
-下面的 `rebuttal` 都可换成 `uvx rebuttalflow`，也可先用 `uv tool install rebuttalflow` 安装常用命令。本机审阅台和单文件导师页均用内置 KaTeX 渲染行内 `$...$` 和独立公式 `$$...$$`，无需 CDN、在线字体或 Node 运行时。
+下面的 `rebuttal` 都可换成 `uvx rebuttalflow`，也可先用 `uv tool install rebuttalflow` 安装常用命令。
 
 ```sh
 rebuttal brief                              # 第二天新开会话：一键恢复全局简报
