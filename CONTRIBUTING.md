@@ -91,6 +91,14 @@ CI 会在分支推送及 PR 更新时运行。等待 PR 最新提交的 4 个 Py
 macOS CI 固定使用 `macos-26-intel`，避免当前 ARM64 托管运行器分配失败；仍执行全部 macOS 测试。
 macOS CI 使用 Framework 内实际解释器创建虚拟环境，避免启动器的二次执行被实验沙箱拒绝。
 
+## PyPI 发布
+
+仅从已审查并合并到 `main` 的提交创建 `v<pyproject.toml 中的版本>` 标签。
+推送标签触发 `publish.yml`：先核对提交与版本，再运行完整 CI，只上传安装和浏览器测试
+使用的同一份 wheel 与 sdist。PyPI Trusted Publisher 绑定本仓库、该工作流和
+`pypi` 环境，不使用长期上传 token。发布后从源码目录外用全新 uv 缓存验证
+`uvx rebuttalflow init reviews.md --client claude`。不要复用已发布的版本号。
+
 ## Commit 与许可证
 
 按单一目的拆分提交，使用无 emoji 的英文 Conventional Commits，例如 `fix(adapters): ...` 或 `chore(ci): ...`。
