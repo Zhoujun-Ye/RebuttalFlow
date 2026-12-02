@@ -49,10 +49,14 @@ def create(root: Path) -> None:
         "condition,accuracy\nbaseline,72.6\nretrieval,78.4\n"
     )
     t.bind_metric("M1", "retrieval.csv", ["R1-W1", "R3-W1"], "Matched accuracy")
-    for k in ("R1", "R3"):
+    for k, question in (
+        ("R1", "Does retrieval help on the long-context split?"),
+        ("R3", "Please compare against a matched baseline."),
+    ):
         t.save_draft(
             k,
-            "### Matched retrieval ablation\n\nOn the long-context split, retrieval reaches **{{metric:M1.retrieval_accuracy}}%** accuracy, compared with {{metric:M1.baseline_accuracy}}% without retrieval. Both conditions use the same evaluation set and token budget.\n\n{{table:M1}}\n\nThis comparison does not establish a gain on shorter inputs.",
+            f"> **Q1:** {question}\n\n"
+            "**A1. Matched retrieval ablation.** On the long-context split, retrieval reaches **{{metric:M1.retrieval_accuracy}}%** accuracy, compared with {{metric:M1.baseline_accuracy}}% without retrieval. Both conditions use the same evaluation set and token budget.\n\n{{table:M1}}\n\nThis comparison does not establish a gain on shorter inputs.",
             [k + "-W1"],
         )
     t.save_draft(

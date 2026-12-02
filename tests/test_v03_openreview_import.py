@@ -21,6 +21,71 @@ def note(note_id, handle, kind, fields, *, forum="SubmissionExample"):
     }
 
 
+def test_init_client_conflict_preserves_reviews_and_config(tmp_path):
+    (tmp_path / "reviews.md").write_text("# R1\nScope?")
+    config = tmp_path / ".codex/config.toml"
+    config.parent.mkdir()
+    config.write_text("model = 'local-choice'\n")
+    result = CliRunner().invoke(
+        app, ["--project-dir", str(tmp_path), "init", "reviews.md", "--client", "codex"]
+    )
+    assert result.exit_code == 2 and "do not reinitialize" in result.stderr
+    assert Project(tmp_path).read().review.reviewers[0].reviewer_id == "R1"
+    assert config.read_text() == "model = 'local-choice'\n"
+
+
+def test_one_command_onboarding_and_round_two_evidence(tmp_path):
+    root = note("ReviewA", "Reviewer_A", "Official_Review", {"questions": "Controls?"})
+
+    def reply(key, parent, who, invitation, body):
+        field = "rebuttal" if invitation == "Rebuttal" else "comment"
+        return {**note(key, who, invitation, {field: body}), "replyto": parent}
+
+    notes = [
+        reply(
+            "Second", "Ask", "Authors", "Official_Comment", "Matched result: 42 vs 39."
+        ),
+        reply("Ask", "First", "Reviewer_A", "Official_Comment", "Matched setting?"),
+        reply("First", "ReviewA", "Authors", "Rebuttal", "Initial answer."),
+        reply("Else", "ReviewB", "Authors", "Rebuttal", "Different review."),
+        reply("Meta", "ReviewA", "Area_Chairs", "Meta_Review", "Not author evidence."),
+        reply(
+            "DecisionReply", "Meta", "Authors", "Official_Comment", "Later decision."
+        ),
+        reply("Gone", "First", "Authors", "Official_Comment", "Deleted.")
+        | {"ddate": 1},
+    ]
+    src = tmp_path / "forum.json"
+    src.write_text(json.dumps({"reviews": [root], "discussion": notes}))
+    cli = CliRunner()
+    args = ["--project-dir", str(tmp_path)]
+    start = cli.invoke(app, [*args, "init", src.name, "--client", "codex"])
+    assert start.exit_code == 0, start.output
+    assert (tmp_path / ".codex/config.toml").exists()
+    assert (tmp_path / ".agents/skills/rebuttalflow/SKILL.md").exists()
+    p = Project(tmp_path)
+    history = p.workspace.log.read_bytes()
+    result = cli.invoke(app, [*args, "review", "thread", "R1", src.name])
+    assert result.exit_code == 0, result.output
+    rows = json.loads(result.stdout)
+    assert [(r["role"], r["id"]) for r in rows] == [
+        ("author", "First"),
+        ("reviewer", "Ask"),
+        ("author", "Second"),
+    ]
+    assert rows[-1]["text"] == "Matched result: 42 vs 39."
+    at_question = cli.invoke(
+        app, [*args, "review", "thread", "R1", src.name, "--through", "Ask"]
+    )
+    assert json.loads(at_question.stdout) == rows[:2]
+    other = cli.invoke(
+        app, [*args, "review", "thread", "R1", src.name, "--through", "Meta"]
+    )
+    assert other.exit_code == 2
+    assert rows == WorkspaceTools(p).get_context("thread", "R1", source_export=src.name)
+    assert not p.read().followups and history == p.workspace.log.read_bytes()
+
+
 def test_init_imports_official_openreview_notes_and_preserves_author_facing_fields(
     tmp_path,
 ):

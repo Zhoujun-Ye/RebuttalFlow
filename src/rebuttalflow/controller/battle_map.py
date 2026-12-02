@@ -52,6 +52,49 @@ def coverage_rows(state: Projection) -> list[CoverageRow]:
     ]
 
 
+def response_plan(state: Projection, reviewer: str) -> dict[str, Any]:
+    """Collect pointers for an author's point-by-point reply, not evidence verdicts."""
+    if not state.review or not any(
+        r.reviewer_id == reviewer for r in state.review.reviewers
+    ):
+        raise ValueError(f"Unknown reviewer: {reviewer}")
+    rows = []
+    for issue in state.issues.values():
+        if issue.reviewer_id != reviewer:
+            continue
+        rows.append(
+            {
+                "id": issue.id,
+                "original_quote": issue.original_quote,
+                "question": issue.summary,
+                "action": issue.action_type,
+                "stance": issue.stance_note,
+                "pdf_anchor": issue.pdf_anchor,
+                "references": [
+                    r.ref_id
+                    for r in state.refs.values()
+                    if issue.id in r.mentioned_by or r.ref_id in issue.ref_ids
+                ],
+                "metrics": [
+                    {
+                        "id": m.metric_id,
+                        "source": m.source_path,
+                        "direction": m.claim_direction,
+                    }
+                    for m in state.metrics.values()
+                    if issue.id in m.linked_issue_ids or m.metric_id in issue.metric_ids
+                ],
+            }
+        )
+    return {
+        "reviewer": reviewer,
+        "issues": rows,
+        "followup_ids": [
+            n.note_id for n in state.followups.values() if n.reviewer_id == reviewer
+        ],
+    }
+
+
 def leverage(r: ReviewerProfile, scales: ReviewScales) -> float:
     if r.flip_leverage == "high":
         return 1.5

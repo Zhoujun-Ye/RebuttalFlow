@@ -15,26 +15,24 @@ export function Header({
   lang,
   change,
   casePage,
-  studio,
   hash,
 }: {
   lang: Language;
   change: (lang: Language) => void;
   casePage: boolean;
-  studio: boolean;
   hash: string;
 }) {
   const t = useText(),
     [menu, setMenu] = useState(false);
   return (
     <header>
-      <a className="skip" href={casePage ? "#" + auditSection : studio ? "#studio" : "#main"}>
+      <a className="skip" href={casePage ? "#" + auditSection : "#main"}>
         {t("Skip to content", "跳至正文")}
       </a>
       <div className="wrap header-inner">
         <div className="wordmark">
           <Brand />
-          <code>v0.1</code>
+          <code>v0.3</code>
         </div>
         <nav
           id="navigation"
@@ -47,7 +45,7 @@ export function Header({
               onClick={() => setMenu(false)}
               href={"#" + id}
               aria-current={
-                (studio && id === "studio") || (casePage && id === auditSection)
+                casePage && id === auditSection
                   ? "page"
                   : hash === "#" + id || (id === "overview" && (!hash || hash === "#top"))
                     ? "location"
@@ -59,12 +57,6 @@ export function Header({
           ))}
         </nav>
         <div className="head-actions">
-          {studio && (
-            <span className="connection">
-              <i />
-              {t("Sandbox", "沙盒")}
-            </span>
-          )}
           <div className="lang" role="group" aria-label={t("Language", "语言")}>
             <button lang="en" aria-pressed={lang === "en"} onClick={() => change("en")}>
               EN

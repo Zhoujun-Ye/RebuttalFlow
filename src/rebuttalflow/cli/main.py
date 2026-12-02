@@ -27,8 +27,9 @@ from rebuttalflow.outer_loop.drafting.export import (
     export_replies,
     export_selected_replies,
 )
+from rebuttalflow.outer_loop.drafting.render import count_openreview_chars
 from rebuttalflow.outer_loop.drafting.share_html import share as share_pack
-from rebuttalflow.outer_loop.ingestion.openreview import fetch_reviews
+from rebuttalflow.outer_loop.ingestion.openreview import fetch_reviews, message_limit
 from rebuttalflow.outer_loop.ingestion.text import import_reviews
 from rebuttalflow.outer_loop.recon.store import note_difference
 from rebuttalflow.outer_loop.recon.store import recon as collect_refs
@@ -52,6 +53,15 @@ state = typer.Typer()
 app.add_typer(state, name="state", hidden=True)
 
 
+def _invitation_export(root: Path, file: Path | None) -> dict[str, Any] | None:
+    if file is None:
+        return None
+    data = json.loads((root / file).read_bytes())
+    if not isinstance(data, dict) or not data:
+        raise ValueError("Expected an OpenReview invitation export object")
+    return data
+
+
 @app.callback()
 def main(ctx: typer.Context, project_dir: Path = Path(".")) -> None:
     ctx.obj = Project(project_dir)
@@ -67,6 +77,12 @@ def init(
         ),
     ] = None,
     pdf: str | None = None,
+    client: Annotated[
+        Client | None,
+        typer.Option(
+            help="Also install the project-local MCP and Skill for this client."
+        ),
+    ] = None,
     venue: Venue = "custom",
     rating_scale: Annotated[
         int | None,
@@ -89,6 +105,8 @@ def init(
     char_limit: Annotated[
         int | None, typer.Option(min=1, help="Per-reviewer UTF-16 budget.")
     ] = None,
+    initial_invitation: str | None = None,
+    invitation_export: Path | None = None,
     common_char_limit: Annotated[
         int | None, typer.Option(min=1, help="Common reply UTF-16 budget.")
     ] = None,
@@ -101,8 +119,27 @@ def init(
     if p.workspace.root.exists():
         p.init()  # Return the normal refusal before reading external inputs.
     is_url = bool(reviews and "://" in reviews)
-    if author_access and (not is_url or not os.environ.get("OPENREVIEW_TOKEN")):
+    if author_access and (
+        not (is_url or (initial_invitation and not invitation_export))
+        or not os.environ.get("OPENREVIEW_TOKEN")
+    ):
         raise ValueError("--author-access requires a forum URL and OPENREVIEW_TOKEN")
+    if invitation_export and not initial_invitation:
+        raise ValueError("--invitation-export requires --initial-invitation")
+    if initial_invitation:
+        if char_limit is not None:
+            raise ValueError("Use --initial-invitation or --char-limit, not both")
+        body_field = (
+            "response"
+            if initial_invitation.endswith("/Author_Response")
+            else "rebuttal"
+        )
+        char_limit = message_limit(
+            initial_invitation,
+            body_field,
+            _invitation_export(p.workspace.project_dir, invitation_export),
+            os.environ.get("OPENREVIEW_TOKEN") if author_access else None,
+        )
     if score_config is not None:
         if rating_scale is not None or confidence_scale is not None:
             raise ValueError("Use --score-config or numeric scale options, not both")
@@ -159,10 +196,71 @@ def init(
     )
     p.init(cfg, imported)
     typer.echo(str(p.workspace.root))
+    if client:
+        try:
+            install(p.workspace.project_dir, client, True)
+        except (ValueError, OSError) as exc:
+            raise ValueError(
+                f"Reviews imported. Client setup incomplete: {exc}. Run 'rebuttal setup {client}' for the snippet; do not reinitialize."
+            ) from exc
+        typer.echo(
+            f"{client} configured. Open this paper directory in your client and ask for the rebuttal brief."
+        )
 
 
 review = typer.Typer(no_args_is_help=True)
 app.add_typer(review, name="review", help="Append immutable reviewer follow-ups.")
+
+
+@review.command("plan")
+def review_plan(ctx: typer.Context, reviewer: str) -> None:
+    """List verbatim concerns and their evidence sources before drafting a reply."""
+    emit(WorkspaceTools(ctx.obj).get_context("response_plan", reviewer))
+
+
+@review.command("thread")
+def thread(
+    ctx: typer.Context, reviewer: str, source_export: str, through: str | None = None
+) -> None:
+    """Read one reviewer thread from an authorized local export; do not import comments."""
+    emit(
+        WorkspaceTools(ctx.obj).get_context(
+            "thread", reviewer, source_export=source_export, through=through
+        )
+    )
+
+
+@review.command("check-message")
+def check_message(
+    ctx: typer.Context,
+    file: Path,
+    invitation: str,
+    field: Literal["rebuttal", "response", "comment"],
+    invitation_export: Path | None = None,
+    author_access: bool = False,
+) -> None:
+    """Check one rendered message against its exact OpenReview posting form (read-only)."""
+    root = ctx.obj.workspace.project_dir
+    token = os.environ.get("OPENREVIEW_TOKEN") if author_access else None
+    if author_access and (not token or invitation_export is not None):
+        raise ValueError("--author-access needs OPENREVIEW_TOKEN and a live invitation")
+    payload = _invitation_export(root, invitation_export)
+    limit = message_limit(invitation, field, payload, token)
+    count = count_openreview_chars((root / file).read_text(encoding="utf-8"))
+    typer.echo(
+        json.dumps(
+            {
+                "invitation": invitation,
+                "field": field,
+                "limit": limit,
+                "used": count,
+                "remaining": limit - count,
+                "passed": count <= limit,
+            }
+        )
+    )
+    if count > limit:
+        raise typer.Exit(1)
 
 
 @review.command("add-followup")
@@ -396,20 +494,33 @@ def export(
         emit(export_replies(ctx.obj, destination, format))
 
 
-@app.command("squeeze-check", hidden=True)
+@review.command("compress-check")
 def squeeze_check(
-    ctx: typer.Context, target: str, candidate: Path | None = None
+    ctx: typer.Context,
+    target: str,
+    candidate: Path | None = None,
+    no_external_links: bool = False,
 ) -> None:
+    """Preview a shorter draft without replacing the complete answer."""
     t = WorkspaceTools(ctx.obj)
     result = t.check_preflight(
         target,
-        candidate.read_text()
+        (ctx.obj.workspace.project_dir / candidate).read_text(encoding="utf-8")
         if candidate
         else t.get_context("draft", target).template_text,
+        no_external_links=no_external_links,
     )
     emit(result)
     if not result["passed"]:
         raise typer.Exit(1)
+
+
+@app.command("squeeze-check", hidden=True)
+def legacy_squeeze_check(
+    ctx: typer.Context, target: str, candidate: Path | None = None
+) -> None:
+    """Compatibility alias; relative candidate paths use the caller's directory."""
+    squeeze_check(ctx, target, candidate.resolve() if candidate else None)
 
 
 recon = typer.Typer(no_args_is_help=True)

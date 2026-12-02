@@ -4,6 +4,7 @@ from rebuttalflow.controller.battle_map import (
     CoverageRow,
     battle_map,
     coverage_rows,
+    response_plan,
     upsert,
 )
 from rebuttalflow.controller.brief import brief
@@ -16,6 +17,7 @@ from rebuttalflow.models.metric import Direction, Value
 from rebuttalflow.models.response import LockedSpan
 from rebuttalflow.outer_loop.drafting.render import render
 from rebuttalflow.outer_loop.drafting.share_html import review_key, visible_text
+from rebuttalflow.outer_loop.ingestion.openreview import review_thread
 from rebuttalflow.outer_loop.linters import check
 from rebuttalflow.outer_loop.recon.store import recon
 
@@ -39,11 +41,50 @@ class WorkspaceTools:
 
     def get_context(
         self,
-        kind: Literal["reviewer", "discussion", "issue", "metric", "ref", "draft"],
+        kind: Literal[
+            "reviewer",
+            "discussion",
+            "issue",
+            "metric",
+            "ref",
+            "draft",
+            "response_plan",
+            "thread",
+        ],
         id: str,
+        source_export: str | None = None,
+        through: str | None = None,
     ) -> Any:
-        """Read one reviewer, issue, metric, reference or draft."""
+        """Read a record, or response_plan by reviewer for questions and linked evidence before drafting."""
         s = self.project.read()
+        if kind == "thread":
+            reviewer = (
+                next((r for r in s.review.reviewers if r.reviewer_id == id), None)
+                if s.review
+                else None
+            )
+            if not (
+                source_export
+                and s.review
+                and s.review.forum_id
+                and reviewer
+                and reviewer.source_note_id
+            ):
+                raise ValueError(
+                    "Thread lookup needs an imported OpenReview reviewer and a project-local source_export"
+                )
+            return review_thread(
+                self.project.source(source_export),
+                s.review.forum_id,
+                reviewer.source_note_id,
+                through,
+            )
+        if source_export is not None or through is not None:
+            raise ValueError(
+                "source_export and through are only used for thread lookup"
+            )
+        if kind == "response_plan":
+            return response_plan(s, id)
         records: dict[str, dict[str, Any]] = {
             "reviewer": {r.reviewer_id: r for r in s.review.reviewers}
             if s.review
@@ -119,7 +160,7 @@ class WorkspaceTools:
         locked_spans: list[LockedSpan] | None = None,
         expected_version: int | None = None,
     ) -> Any:
-        """Save a draft, optionally requiring the version returned by get_context."""
+        """Save the complete evidence draft even if over budget. After a candidate check, save the approved shorter template with expected_version."""
         self.writable()
         draft = save(
             self.project,
@@ -140,7 +181,7 @@ class WorkspaceTools:
         *,
         no_external_links: bool = False,
     ) -> Any:
-        """Check coverage and text safety, or verify a squeeze candidate."""
+        """Preflight saved text, or preview a compressed template without saving. Review removed bindings and linked questions before accepting."""
         return check(
             self.project, target, candidate_text, no_external_links=no_external_links
         )

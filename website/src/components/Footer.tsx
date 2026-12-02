@@ -20,8 +20,8 @@ export function Footer({ casePage }: { casePage: boolean }) {
             </span>
             <span>
               {t(
-                "Local login stays out of logs and agent environments.",
-                "本机登录凭证不进入日志或 Agent 环境。",
+                "Author replies are exported locally, never submitted by this site.",
+                "作者回复只在本地导出，本站不提交。",
               )}
             </span>
           </div>

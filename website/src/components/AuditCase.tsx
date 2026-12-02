@@ -54,9 +54,9 @@ export function AuditCase() {
   const reviews = report.reviews.filter((review) => claim.review_ids.includes(review.id));
   return (
     <section id={auditSection} className="audit-case" aria-labelledby="audit-heading" tabIndex={-1}>
-      <a className="audit-link audit-back" href="#playground">
+      <a className="audit-link audit-back" href="#overview">
         <ArrowLeft size={15} aria-hidden="true" />
-        {t("Back to Studio", "返回演练场")}
+        {t("Back to project", "返回项目首页")}
       </a>
       <div className="audit-case-head">
         <div>
@@ -145,10 +145,10 @@ export function AuditCase() {
       </Panel>
       <div className="audit-cli">
         <div>
-          <h3>{t("Reproduce the audit locally", "在本地复跑审计")}</h3>
+          <h3>{t("Generate the advisor pack locally", "在本地生成导师批注页")}</h3>
           <a
             className="audit-link"
-            href={source("docs/cli-guide.md#audit-a-draft-against-existing-results")}
+            href={source("docs/cli-guide.md")}
           >
             {t("CLI guide", "CLI 指南")}
             <ArrowUpRight size={15} aria-hidden="true" />

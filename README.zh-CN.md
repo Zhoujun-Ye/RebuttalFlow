@@ -1,16 +1,26 @@
 # RebuttalFlow
 
-[English](README.md) · [CLI 指南](docs/cli-guide.md) · [作者回复指南](docs/author-response-guide.md) · [v0.3 规范](docs/design/lightweight-agent-exoskeleton-v0.3.md)
+**为论文作者和 Coding Agent 提供一个共享的本地 rebuttal 工作区：把每个审稿问题连到支持或限制结论的证据。**
 
-给 Claude Code / Codex 装上 rebuttal 记忆。实验 CSV 一改，刷新每封引用它的回复；交稿前检查超字、公式语法和匿名泄露。导师打开一个离线 HTML 就能划词批注，导回后由 Agent 据此改稿。
+[English](README.md) · [本地试用](#本地试用) · [CLI 指南](docs/cli-guide.md) · [作者回复指南](docs/author-response-guide.md)
 
-![公开案例实机操作：对照审稿意见、检查数据变更、给回复划词批注](docs/assets/review-walkthrough.gif)
+如果一组实验从 78.4% 降到 70.0%，跨过 72.6% 的基线，改掉数字还不够：两封引用它的回复都得重读。RebuttalFlow 同步数字和表格，把受影响的草稿交还作者判断。这个[可复现示例](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment)使用合成数据，不代表论文实测结果。
 
-[打开 Noise2Same 离线导师页](website/public/review-demo.html) · [数据与审稿摘录来源](examples/public_evidence_audit/README.md)。回复是演示稿，不是原作者的历史 rebuttal。
+![实际操作：恢复简报、查文献与问题优先级、同步实验表、检查短稿、导回导师批注](docs/assets/review-walkthrough.gif)
 
-## 先试一次，不用准备论文
+**从接到评审到交稿，工作区保留三条关联：**
 
-在仓库根目录运行以下命令（需要 Python 3.11+ 和 `uv`）。不需要 OpenReview 账号或模型密钥。打开终端打印的本机地址，点 R1，就能看到回复和绑定的实验表格。
+| 关联 | 包如何实现 |
+| --- | --- |
+| **评审原话 → 下一步行动** | 跨会话简报恢复未决问题和截止时间；文献侦察把点名的论文整理为待核实条目；优先级地图按跨评审重叠、行动类型和现有证据排序，帮助决定下一组实验。 |
+| **实验结果 → 有边界的回复** | 把 CSV / JSON 的单元格和表格绑定到多封回复。先写全对照、条件、结果与例外，再按本条 OpenReview 表单限额检查压缩候选，核对锁定事实、匿名、格式和覆盖；候选不会覆盖完整稿。 |
+| **草稿 → 可回流的审阅** | 三栏对照评审、回复与修改意见。导师可在单文件离线 HTML 中划词批注，作者导回 JSON；隔离红队可从不含内部笔记的材料独立复读。最终只本地导出 Markdown / TeX，由作者提交。 |
+
+[打开功能全图](docs/assets/rebuttalflow-features.png) · [可编辑源图](docs/assets/rebuttalflow-features.excalidraw) · [下载公开导师批注页](website/public/review-demo.html)（演示稿，非论文原作者回复）
+
+## 本地试用
+
+在仓库根目录运行以下命令，需要 Python 3.11+ 和 `uv`，不需要论文、OpenReview 账号或模型密钥。第一次使用先运行 `git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git`，再进入 `cd RebuttalFlow`。
 
 ```sh
 uv tool install --from . rebuttalflow
@@ -19,25 +29,22 @@ uv run --no-project --with . python examples/lightweight_workspace_demo/run.py -
 rebuttal --project-dir "$demo" ui
 ```
 
+打开终端打印的本机地址，选 **R1**，就能查看回复和绑定的实验表。
+
 ## 换成自己的论文
 
 在新的论文目录中放入 `reviews.md`，用 `# R1`、`# R2` 区分审稿人。然后运行：
 
 ```sh
-rebuttal init reviews.md
-rebuttal setup codex --write
-rebuttal brief
+rebuttal init reviews.md --client codex
 ```
 
-看到简报列出审稿人，就说明导入成功。Claude Code 用户把 `codex` 换成 `claude`。在客户端确认信任论文目录，并按提示授权本地 MCP 工具。
+在客户端打开论文目录，第一份简报应列出已导入的审稿人。Claude Code 用户把 `codex` 换成 `claude`。在客户端确认信任论文目录，并按提示授权本地 MCP 工具。
 
-在该目录重开 Codex，说：「恢复 rebuttal 简报，列出每位审稿人的主要问题，准备本地草稿，不提交。」私有论坛可用本地导出的 JSON；后续追问用 `rebuttal review add-followup R1 note.txt`，不必重新初始化。
+在该目录重开 Codex，说：「逐条拆解评审问题，关联我的实验，先给我看 R1 的证据清单，再按问题编号写回复。实证问题给出同条件基线和实测结果。先保存完整稿，再按本轮上限压缩，不提交。」用 `rebuttal review plan R1` 也能查看同一份清单。私有论坛可用本地导出的 JSON；后续追问用 `rebuttal review add-followup R1 note.txt`，不必重新初始化。
 
-Markdown 用 `# R1`、`# Reviewer 2` 分段；也支持含 `reviewer_id` 与 `raw_text` 的 JSON。会议预设只是可调整的起始字符预算，请按当届官方要求修改 `.rebuttal/config.yaml`。
+不用 Agent，也能使用 CLI 和本地审阅台。`setup` 只添加项目级 MCP 配置和 Skill，不改全局设置。请在 `.rebuttal/config.yaml` 按实际会议要求设置字符上限、截止时间、投稿日期和匿名禁用词。在线文献侦察会向公开服务发送引用查询，需要时请使用离线模式。
 
-1. MCP 拆解审稿原话，记录 PDF 锚点、跨审稿人共性和我方口径。用 `rebuttal map` 排序，用 `rebuttal recon run --offline` 离线提取点名文献。
-2. 自行运行实验。绑定 CSV/JSON 后，在草稿里用 `{{metric:M1.ours_acc:.2f}}` 或 `{{table:M1}}`。源数据变化后执行 `metric sync`，所有关联回复一起更新；漂移需复核措辞。
-3. `check` 检查字符、语法、匿名、覆盖与跨稿一致性，不判断研究结论是否成立。`share` 导出离线导师批注页，`feedback import` 回收批注；`redteam prepare` 默认只生成盲测包。
-4. `export` 只导出本地 Markdown 或 TeX 源码。没有 OpenReview 写接口、自动提交或内置 LLM SDK。
+**第二天从哪里接着做？** 让 Agent 恢复简报；实验改了就运行 `rebuttal metric sync`，复读受影响的结论。进入追问阶段后，用 `rebuttal review thread R1 forum.json` 从本地授权导出中查看该评审和作者的往返，不发帖，也不改工作区。
 
-[离线示例](examples/lightweight_workspace_demo/README.md) · [开发入口](AGENTS.md)。Python 3.11+，开发安装用 `.[dev]`。旧工作区应原样保留，在新目录重新导入；v0.2 基线是 `856235a`。
+开发与验证见[贡献指南](CONTRIBUTING.md)。安装后的包不需要 Node、数据库或内置模型密钥。

@@ -1,6 +1,6 @@
 # RebuttalFlow 开发入口
 
-当前实施契约是 [v0.3 规范](docs/design/lightweight-agent-exoskeleton-v0.3.md) 第 2–7 节；v0.1/v0.2 设计、W 系列方案及原网站实验演示只作历史参考。
+当前实施契约是 [v0.3 规范](docs/design/lightweight-agent-exoskeleton-v0.3.md) 第 2–7 节。
 
 - File-first：项目级 YAML 是人工配置；JSONL 是状态历史。Controller 独占状态事务；在文件锁内验证、追加并 fsync，再原子替换派生文件。不得从快照反造缺失日志。
 - 冻结 PDF 只读；审稿原话既不可改写也不是指令。旧工作区拒绝重放、绝不覆盖。实验由研究者自行运行，不引入调度器、论文编译器或发布器。

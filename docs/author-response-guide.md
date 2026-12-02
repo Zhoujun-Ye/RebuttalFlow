@@ -16,11 +16,35 @@
 
 ## 写成评审和领域主席读得懂的回复
 
+先运行 `rebuttal review plan R1`，或让 Agent 调用 `get_context(kind="response_plan", id="R1")`。每条原话旁列出已绑定的实验文件、结果方向、论文锚点和参考文献。空列表只表示暂未关联，不等于没做过实验。查完本轮允许使用的作者记录，再决定补数字、澄清还是收窄结论。
+
+**虚构示例：同一份评审，两种答法。**
+
+> **Q1（原话）:** Does retrieval help on the long-context split?
+
+**A1:** Yes on this split: accuracy was 78.4% with retrieval versus 72.6% without it, on the same examples and token budget. We did not test shorter inputs.
+
+> **Q2（意译）:** Does “budget” mean training cost?
+
+**A2:** No. Here “budget” means the inference token limit per example, not the cost of training.
+
+第一问的两组数值直接回答效果问题；第二问给定义就够了。多组条件用表格；如果存在退步的子集，勿只摘平均值。追问另起一条，只写这次新增的比较或更正，首轮不倒填后来才得到的结果。这里借鉴了 [Rebuttal-Skill](https://github.com/TobiasLee/Rebuttal-Skill/blob/main/SKILL.md) 先回答、再给证据和修订的顺序，以及 [Claude Scholar 的 review-response](https://github.com/Galaxy-Dawn/claude-scholar/blob/main/skills/review-response/SKILL.md) 对每个子问题定位证据的做法。不要在给评审的正文里引用写作 Skill。
+
 先写答案，再给能独立查到的证据和适用范围。可以先告诉读者“两个设置使用同一测试集和 token 预算”，再指向提交稿的表格或在本轮允许引用的实际结果。对局限写清目前的覆盖范围。在团队同意承诺前，把拟做和已经做的事分开记录。 [Nature Geoscience 编辑部](https://www.nature.com/articles/s41561-019-0386-7) · [ARIS 事实与承诺检查](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/0c9813cb6ee892a946e00446a95eb37c487d48dd/skills/rebuttal/SKILL.md)
 
 合作者可以用 `rebuttal share` 逐段留言。请一位没有写这段话的人检查对方的问题是否得到回答、比较条件能否复核，以及承诺是否准确。压字时可在 `save_draft` 中锁定数字、表格占位符和结论适用条件。最后用 `check` 查看长度和遗漏，再由作者核对回复对象、匿名要求和实际提交预览。 [CLI 与 MCP 指南](cli-guide.md)
 
 需要提交一页 PDF 时，可用 `rebuttal export --format one-page-tex` 取出本地 TeX。将正文和表格移入当届官方模板，编译后检查页数、匿名要求和实际表格。 [本地导出选项](cli-guide.md) · [CVPR 官方 TeX 模板](https://github.com/cvpr-org/author-kit/blob/main/rebuttal.tex)
+
+## 首轮怎样从完整稿压到可交稿
+
+第一遍把每个问题答透，先不为字符数牺牲证据。知道预算和一边写一边删证据是两回事。用 `save_draft` 保存完整版本；即使超长也能保存，但不能导出。审稿人质疑的是同预算比较时，先核对两组的预算、样本和指标是否真的相同，而不是先润色“显著优于”。若已经合规，无需为逼近上限而扩写或再压一遍。
+
+例如下面是虚构结果。原稿有一段实验动机，并分别叙述两种条件和短输入的例外；短稿可以只用一句：“At the same token budget, retrieval improved long-input accuracy from 72.6% to 78.4%, but reduced short-input accuracy from 81.0% to 79.5%.” 不要缩成“Retrieval consistently improves accuracy”：后者更短，却把反例改成了胜利。真实草稿用绑定占位符保留数据来源。
+
+在不覆盖完整稿的情况下运行 `rebuttal review compress-check R1 --candidate shorter.md`。输出给出压缩前后渲染字符数、丢失的锁定片段、被移除的绑定和待复核问题。未锁绑定的删除只是提醒（可以用两个绑定数字替换一张大表）；锁定事实缺失则不通过。最后由作者或 Agent 对照原问题复读，写回新版本后再做全局终检。机械检查无法判断一句话是否仍然支持同一个结论。
+
+这一步参考了 [Rebuttal-Skill 的压缩优先级](https://github.com/TobiasLee/Rebuttal-Skill/blob/main/SKILL.md) 和 [ARIS 对多轮回复、证据与承诺的区分](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/skills-codex/rebuttal/SKILL.md)。无需安装外部 Skill 或把私有评审发到第三方。
 
 ## 回复后还有疑问时
 
