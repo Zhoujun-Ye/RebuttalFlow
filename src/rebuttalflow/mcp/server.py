@@ -2,6 +2,7 @@
 
 import json
 import sys
+from importlib.metadata import version as package_version
 from typing import Any, TextIO
 
 from pydantic import TypeAdapter, ValidationError
@@ -54,7 +55,10 @@ def handle(
         result = {
             "protocolVersion": version if version in VERSIONS else VERSIONS[0],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "rebuttalflow", "version": "0.3.0"},
+            "serverInfo": {
+                "name": "rebuttalflow",
+                "version": package_version("rebuttalflow"),
+            },
         }
     elif method == "ping":
         result = {}
