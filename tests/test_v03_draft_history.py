@@ -8,6 +8,21 @@ from rebuttalflow.orchestrator.native import WorkspaceTools
 from rebuttalflow.outer_loop.ingestion.text import import_reviews
 
 
+def test_known_target_without_drafts_has_actionable_error(tmp_path):
+    reviews = tmp_path / "reviews.md"
+    reviews.write_text("# R1\nClarify the loss.")
+    project = Project(tmp_path)
+    project.init(review=import_reviews(reviews))
+    events = project.workspace.log.read_bytes()
+    for target in ("common", "R1"):
+        result = CliRunner().invoke(
+            app, ["--project-dir", str(tmp_path), "state", "draft-diff", target]
+        )
+        assert result.exit_code == 2
+        assert f"No saved drafts for {target}" in result.stderr
+    assert project.workspace.log.read_bytes() == events
+
+
 def test_draft_diff_uses_saved_rendered_revisions_including_metric_sync(tmp_path):
     review = tmp_path / "reviews.md"
     review.write_text(

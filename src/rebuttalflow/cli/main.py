@@ -29,7 +29,11 @@ from rebuttalflow.outer_loop.drafting.export import (
 )
 from rebuttalflow.outer_loop.drafting.render import count_openreview_chars
 from rebuttalflow.outer_loop.drafting.share_html import share as share_pack
-from rebuttalflow.outer_loop.ingestion.openreview import fetch_reviews, message_limit
+from rebuttalflow.outer_loop.ingestion.openreview import (
+    fetch_reviews,
+    invitation_body_field,
+    message_limit,
+)
 from rebuttalflow.outer_loop.ingestion.text import import_reviews
 from rebuttalflow.outer_loop.recon.store import note_difference
 from rebuttalflow.outer_loop.recon.store import recon as collect_refs
@@ -129,14 +133,9 @@ def init(
     if initial_invitation:
         if char_limit is not None:
             raise ValueError("Use --initial-invitation or --char-limit, not both")
-        body_field = (
-            "response"
-            if initial_invitation.endswith("/Author_Response")
-            else "rebuttal"
-        )
         char_limit = message_limit(
             initial_invitation,
-            body_field,
+            invitation_body_field(initial_invitation),
             _invitation_export(p.workspace.project_dir, invitation_export),
             os.environ.get("OPENREVIEW_TOKEN") if author_access else None,
         )
@@ -593,7 +592,18 @@ app.add_typer(redteam, name="redteam", hidden=True)
 
 @feedback.command("import")
 def import_feedback(ctx: typer.Context, file: Path) -> None:
-    data = json.loads(file.read_bytes())
+    """Import advisor comments; relative paths are looked up in the selected project first."""
+    path = ctx.obj.workspace.project_dir / file
+    try:
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        if file.is_absolute() or not file.is_file():
+            raise
+        typer.echo(
+            f"Using feedback file from current directory: {file.resolve()}", err=True
+        )
+        raw = file.read_bytes()
+    data = json.loads(raw)
     emit(
         WorkspaceTools(ctx.obj).manage_feedback(
             "import", {"comments": data} if isinstance(data, list) else data

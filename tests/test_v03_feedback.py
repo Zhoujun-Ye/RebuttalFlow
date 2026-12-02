@@ -1,12 +1,45 @@
 import json
 
 import pytest
+from typer.testing import CliRunner
 
+from rebuttalflow.cli.main import app
 from rebuttalflow.controller.project import Project
 from rebuttalflow.controller.redteam import packet
 from rebuttalflow.orchestrator.native import WorkspaceTools
 from rebuttalflow.outer_loop.drafting.share_html import share
 from rebuttalflow.outer_loop.ingestion.text import import_reviews
+
+
+def test_import_feedback_relative_to_selected_project(tmp_path, monkeypatch):
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    project = Project(paper)
+    project.init()
+    WorkspaceTools(project).save_draft("common", "The baseline.")
+    row = {
+        "comment_id": "C1",
+        "target": "common",
+        "selected_text": "baseline",
+        "instruction": "Give its score.",
+        "created_at": "2025-01-01T00:00:00Z",
+    }
+    (paper / "notes.json").write_text(json.dumps([row]))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "notes.json").write_text("not JSON")
+    cli = CliRunner()
+    args = ["--project-dir", str(paper), "feedback", "import"]
+    result = cli.invoke(app, [*args, "notes.json"])
+    assert result.exit_code == 0, result.output
+    assert project.read().comments["C1"].instruction == "Give its score."
+    outside = tmp_path / "external.json"
+    outside.write_text(json.dumps([{**row, "comment_id": "C2"}]))
+    assert cli.invoke(app, [*args, str(outside)]).exit_code == 0
+    assert "C2" in project.read().comments
+    outside.write_text(json.dumps([{**row, "comment_id": "C3"}]))
+    legacy = cli.invoke(app, [*args, outside.name])
+    assert legacy.exit_code == 0 and "current directory" in legacy.stderr
+    assert "C3" in project.read().comments
 
 
 def test_packet_whitelist_and_round_trip(tmp_path):
