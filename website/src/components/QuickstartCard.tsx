@@ -5,7 +5,7 @@ import { site, auditCommand, source } from "../data/site";
 import { Command, Tabs, Panel } from "./Controls";
 export function QuickstartCard() {
   const t = useText(),
-    [tab, set] = useState(0);
+    [tab, set] = useState(2);
   const modes = [
     t("Offline demo", "离线演练"),
     t("Advisor pack", "导师审阅页"),
@@ -61,7 +61,7 @@ export function QuickstartCard() {
                 ["python -m pip install -e .", site.offline].join("\n"),
                 auditCommand,
                 site.codex,
-                "rebuttal ui --port 8765",
+                "uvx rebuttalflow ui --port 8765",
               ][tab]
             }
           />

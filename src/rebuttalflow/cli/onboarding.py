@@ -1,8 +1,10 @@
 """Project-local client configuration; never edit global client settings."""
 
 import json
+import os
 import sys
 import tomllib
+from importlib.metadata import distribution
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
@@ -30,14 +32,26 @@ def setup(root: Path, client: Client, write: bool) -> dict[str, Any]:
         / {"codex": ".agents", "cursor": ".cursor", "claude": ".claude"}[client]
         / "skills/rebuttalflow/SKILL.md"
     )
-    binary = Path(sys.executable).parent / "rebuttal"
+    command = str(
+        Path(sys.executable).with_name(
+            "rebuttal.exe" if os.name == "nt" else "rebuttal"
+        )
+    )
+    args = ["--project-dir", str(root), "mcp", "serve"]
+    uv = os.environ.get("UV")
+    if uv and Path(uv).is_absolute() and Path(uv).is_file():
+        package = distribution("rebuttalflow")
+        # A uvx cache entry can disappear; never redirect local or VCS installs to PyPI.
+        if package.read_text("direct_url.json") is None:
+            command = uv
+            args = ["tool", "run", f"rebuttalflow@{package.version}", *args]
     server = {
-        "command": str(binary),
-        "args": ["--project-dir", str(root), "mcp", "serve"],
+        "command": command,
+        "args": args,
     }
     snippet = (
         "[mcp_servers.rebuttalflow]\ncommand = "
-        + json.dumps(str(binary))
+        + json.dumps(command)
         + "\nargs = "
         + json.dumps(server["args"])
         + "\n"

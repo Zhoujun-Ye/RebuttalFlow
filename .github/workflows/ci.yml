@@ -3,7 +3,9 @@ name: CI
 on:
   # Validate feature branches on forks before opening an upstream PR.
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read

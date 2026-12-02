@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qz4bAcogE3caVCJb/AdG0QPsexUpOtnMT3I+FceriwI=' 'sha256-ovA6rGlk9bCNEUCO1+N1yRObJ3yvGjuDCv8mQNW0fAg=' 'sha256-/PoH2SWzt6B9gDj6KjEpGQ/gUVtA84FyAKwUo6IiOvo='; style-src 'sha256-Z21jmp61zuqw/fCyl3o+lqLNcm3EPBenC5TWuM5F8pA='; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>Noise2Same · Rebuttal review</title><style>:root{color-scheme:light;font:15px/1.55 system-ui,sans-serif;color:#202b30;background:#fff;letter-spacing:0}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qz4bAcogE3caVCJb/AdG0QPsexUpOtnMT3I+FceriwI=' 'sha256-m6lZRJbVhu/IS70eYjY067hkOsiRQgsyzs1PSbV6Jms=' 'sha256-NDx0RkNK2oE3ug6OS/XULFOof330HZceP8SMJZD+fx8='; style-src 'sha256-Z21jmp61zuqw/fCyl3o+lqLNcm3EPBenC5TWuM5F8pA='; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>Noise2Same · Rebuttal review</title><style>:root{color-scheme:light;font:15px/1.55 system-ui,sans-serif;color:#202b30;background:#fff;letter-spacing:0}
 *{box-sizing:border-box}body{margin:0}header,main,.topline{max-width:1480px;margin:auto;padding-inline:4%}
 header{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:64px;border-bottom:1px solid #cbd6d4}
 .brand{font-weight:750;color:#205b4b}.brand b{background:#205b4b;color:white;padding:4px 7px;margin-right:7px;border-radius:3px}
@@ -157,6 +157,25 @@ function typeset(root) {
     node.dataset.rendered="true";
   }
 }
+
+// Keep a selected equation anchored to its TeX, not the browser's visual glyphs.
+function selectedSource(root) {
+  const s = getSelection();
+  if (!root || !s?.rangeCount || s.isCollapsed ||
+      !root.contains(s.anchorNode) || !root.contains(s.focusNode)) return "";
+  const range = s.getRangeAt(0).cloneRange();
+  const formula = n => (n.nodeType === 1 ? n : n.parentElement)?.closest(".rf-math");
+  const first = formula(range.startContainer), last = formula(range.endContainer);
+  if (first) range.setStartBefore(first);
+  if (last) range.setEndAfter(last);
+  const fragment = range.cloneContents();
+  const nodes = fragment.querySelectorAll(".rf-math");
+  for (const node of nodes) {
+    node.replaceWith(node.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? node.textContent);
+  }
+  const text = nodes.length ? fragment.textContent : s.toString();
+  return text.trim() ? text : "";
+}
 </script><script>const byId = id => document.getElementById(id);
 const comments = [], ranges = [];
 let selection, selectedRange, dirty = false;
@@ -167,8 +186,9 @@ mobile.onclick=()=>{mobile.hidden=true;byId("note").focus()};
 document.body.append(mobile);
 document.addEventListener("selectionchange", () => {
   const s = getSelection(), area = s.anchorNode?.parentElement?.closest(".passage");
-  if (!area || !area.contains(s.focusNode) || !s.toString().trim()) return;
-  selection = {target:area.closest("section").dataset.target, selected_text:s.toString()};
+  const text = selectedSource(area);
+  if (!text) return;
+  selection = {target:area.closest("section").dataset.target, selected_text:text};
   selectedRange = s.getRangeAt(0).cloneRange();
   mobile.hidden=false;
   byId("quote").textContent = selection.selected_text;

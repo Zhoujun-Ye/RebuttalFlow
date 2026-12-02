@@ -9,9 +9,9 @@ Connect every reviewer question to live experiment results, exact posting limits
   <a href="https://zhoujun-ye.github.io/RebuttalFlow/"><strong>Project Page</strong></a> ·
   <a href="https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html"><strong>Live Advisor Pack Demo</strong></a> ·
   <a href="#quickstart"><strong>Quickstart</strong></a> ·
-  <a href="docs/cli-guide.md"><strong>CLI Guide</strong></a> ·
-  <a href="docs/author-response-guide.md"><strong>Author Guide</strong></a> ·
-  <a href="README.zh-CN.md"><strong>中文</strong></a>
+  <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/cli-guide.md"><strong>CLI Guide</strong></a> ·
+  <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/author-response-guide.md"><strong>Author Guide</strong></a> ·
+  <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/README.zh-CN.md"><strong>中文</strong></a>
 </p>
 
 <p>
@@ -19,7 +19,7 @@ Connect every reviewer question to live experiment results, exact posting limits
   <img alt="MCP Native" src="https://img.shields.io/badge/MCP-10%20Tools-306c5c?style=flat-square">
   <img alt="Local First" src="https://img.shields.io/badge/Local--First-.rebuttal%2F-49534d?style=flat-square">
   <img alt="Zero Embedded LLM SDK" src="https://img.shields.io/badge/LLM%20SDK-None%20Required-5b6861?style=flat-square">
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-24624f?style=flat-square"></a>
+  <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-24624f?style=flat-square"></a>
 </p>
 
 </div>
@@ -27,18 +27,18 @@ Connect every reviewer question to live experiment results, exact posting limits
 ---
 
 <p align="center">
-  <a href="docs/assets/rebuttalflow-features.png">
-    <img src="docs/assets/rebuttalflow-features.png" alt="RebuttalFlow end-to-end feature map: cross-session brief, question triage, live CSV metric sync, safe compression, three-pane review desk, and offline advisor annotations" width="100%">
+  <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/assets/rebuttalflow-features.png">
+    <img src="https://raw.githubusercontent.com/Zhoujun-Ye/RebuttalFlow/main/docs/assets/rebuttalflow-features.png" alt="RebuttalFlow end-to-end feature map: cross-session brief, question triage, live CSV metric sync, safe compression, three-pane review desk, and offline advisor annotations" width="100%">
   </a>
   <br>
-  <sub>Full workflow from initial reviews to final local export · <a href="docs/assets/rebuttalflow-features.excalidraw">Editable Excalidraw source</a></sub>
+  <sub>Full workflow from initial reviews to final local export · <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/assets/rebuttalflow-features.excalidraw">Editable Excalidraw source</a></sub>
 </p>
 
 ## Why RebuttalFlow?
 
 Strong coding agents rarely fabricate numbers out of thin air anymore. What actually breaks during a stressful 7-day conference rebuttal is **cross-session amnesia, shifting experiment tables, brutal character limits, and messy advisor handoffs**:
 
-> When a late rerun drops from **78.4%** to **70.0%** — crossing below a **72.6%** baseline — updating the number is not enough. Two reviewer letters cite that experiment, and both conclusions now need a second look. RebuttalFlow refreshes every bound value and table together and flags the affected drafts for the author to revisit. *(See the [reproducible synthetic example](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment).)*
+> When a late rerun drops from **78.4%** to **70.0%** — crossing below a **72.6%** baseline — updating the number is not enough. Two reviewer letters cite that experiment, and both conclusions now need a second look. RebuttalFlow refreshes every bound value and table together and flags the affected drafts for the author to revisit. *(See the [reproducible synthetic example](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment).)*
 
 | Pain point during a 7-day rebuttal | Plain coding agent chat | Coding agent + **RebuttalFlow** |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 ### 5. Three-Pane Review Desk & Offline Advisor Pack (`rebuttal ui` · `share` · `feedback`)
 - **Local Review Desk (`rebuttal ui`)**: A zero-Node, loopback-only three-pane workspace showing reviews + frozen submission PDF links on the left, live-rendered replies with metric hover cards and character budget bars in the middle, and passage-level feedback (plus optional local CLI agent suggestions) on the right.
-- **Offline Advisor Pack (`rebuttal share`)**: Generates a **standalone, zero-network HTML file** ([preview the public demo](website/public/review-demo.html)) you can send over Slack, WeChat, or email. Your advisor highlights passages, writes inline comments, and exports `advisor-comments.json` — import it via `rebuttal feedback import` and let your agent apply every note cleanly.
+- **Offline Advisor Pack (`rebuttal share`)**: Generates a **standalone, zero-network HTML file** ([preview the public demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)) you can send over Slack, WeChat, or email. Your advisor highlights passages, writes inline comments, and exports `advisor-comments.json` — import it via `rebuttal feedback import` and let your agent apply every note cleanly.
 
 ### 6. Blinded Red-Team & Multi-Round Discussion (`redteam` · `review add-followup` · `thread`)
 - **Blinded Critique (`rebuttal redteam prepare`)**: Builds a strict whitelist critique packet containing only the frozen PDF reference, original review, and rendered reply — stripping internal notes and chat history to fight model sycophancy.
@@ -81,7 +81,7 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 ## Recorded Walkthrough
 
 <p align="center">
-  <img src="docs/assets/review-walkthrough.gif" alt="Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback" width="92%">
+  <img src="https://raw.githubusercontent.com/Zhoujun-Ye/RebuttalFlow/main/docs/assets/review-walkthrough.gif" alt="Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback" width="92%">
   <br>
   <sub>End-to-end local run: restore brief → triage & bind CSV → sync rerun drift → check & compress → import advisor feedback</sub>
 </p>
@@ -92,28 +92,13 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 Requires **Python 3.11+** (no Node runtime, external database, or embedded LLM API key needed).
 
-### Option A: Try the Offline Demo in 60 Seconds
-
-No paper, OpenReview account, or API key required. From the repository root (`git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git && cd RebuttalFlow`):
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this in the directory containing your `reviews.md` (use headings such as `# R1`, `# R2`). No repository checkout is needed:
 
 ```sh
-uv tool install --from . rebuttalflow
-demo=$(mktemp -d)
-uv run --no-project --with . python examples/lightweight_workspace_demo/run.py --output "$demo"
-rebuttal --project-dir "$demo" ui
+uvx rebuttalflow init reviews.md --client claude
 ```
 
-Open the printed `http://127.0.0.1:...` URL and select **R1** to inspect the reply, bound CSV table, character budget, and pre-flight signals.
-
-### Option B: Start on Your Own Paper
-
-In your paper directory, save reviews in `reviews.md` using headings like `# R1`, `# R2` (or an exported JSON file), then initialize and wire your coding agent in one command:
-
-```sh
-rebuttal init reviews.md --pdf submission.pdf --venue iclr --client codex
-```
-
-*(For Claude Code or Cursor, replace `codex` with `claude` or `cursor`. Project-local MCP config and Skill only — global client settings are never modified.)*
+For Codex or Cursor, use `--client codex` or `--client cursor`. This installs the MCP configuration and Skill **only in this project**. Add `--pdf submission.pdf` to register your frozen submission. No reviews handy? [Open the advisor demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html) or [run the synthetic walkthrough](https://github.com/Zhoujun-Ye/RebuttalFlow/tree/main/examples/lightweight_workspace_demo).
 
 Then reopen your coding agent in that directory and paste:
 
@@ -122,6 +107,8 @@ Read the reviews, split their questions and link my results. Show R1's response 
 ```
 
 **Everyday commands across the rebuttal week:**
+
+Use `uvx rebuttalflow` in place of `rebuttal`, or install the persistent shortcut once with `uv tool install rebuttalflow`. Both the local desk and the single-file advisor pack render `$...$` and `$$...$$` with bundled KaTeX; no CDN, web fonts, or Node runtime is needed.
 
 ```sh
 rebuttal brief                              # Day 2+: restore compact state in a new session
@@ -183,6 +170,6 @@ rebuttal export --format openreview         # Export clean local Markdown (or --
 
 ## Documentation & Contributing
 
-- [CLI Guide](docs/cli-guide.md) · [Author Response Guide](docs/author-response-guide.md) · [v0.3 Design Spec](docs/design/lightweight-agent-exoskeleton-v0.3.md) · [All Docs](docs/README.md)
-- Development & verification instructions live in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
-- Released under the [MIT License](LICENSE).
+- [CLI Guide](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/cli-guide.md) · [Author Response Guide](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/author-response-guide.md) · [v0.3 Design Spec](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/design/lightweight-agent-exoskeleton-v0.3.md) · [All Docs](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/README.md)
+- Development & verification instructions live in [CONTRIBUTING.md](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/AGENTS.md).
+- Released under the [MIT License](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/LICENSE).

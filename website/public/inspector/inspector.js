@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text??"";if(cls)e.className=cls;return e};
+const quote=html=>{const e=el("blockquote");e.innerHTML=html;return e};
 let model,target="",selected="",job=null,signature="";
 function pdfLink(label,page=1){const a=el("a",label);a.href="/api/frozen-pdf#page="+page;a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();$("pdf-pane").hidden=false;$("pdf-frame").src=a.href;$("pdf-pane").scrollIntoView({block:"nearest"})};return a}
 $("close-pdf").onclick=()=>{$("pdf-pane").hidden=true;$("pdf-frame").removeAttribute("src")};
@@ -12,9 +13,10 @@ function render(){
   $("tabs").replaceChildren(...targets.map(k=>{const b=el("button",k);b.setAttribute("aria-pressed",k===target);b.title=k;b.onclick=()=>{target=k;selected="";job=null;render()};return b}));
   $("issues").replaceChildren();if(r)$("issues").append(el("p",`Rating ${model.scores[r.reviewer_id][0]} · Confidence ${model.scores[r.reviewer_id][1]} · ${r.flip_leverage} leverage`));
   const groups=new Map();Object.values(s.issues).filter(i=>i.reviewer_id===target).forEach(i=>{const g=i.overlap_group||"Individual concerns";if(!groups.has(g))groups.set(g,[]);groups.get(g).push(i)});
-  for(const [group,items] of groups){$("issues").append(el("h3",group));for(const i of items){const b=el("button",i.id+" · "+i.summary+"\n"+i.original_quote,"issue");b.onclick=()=>{const block=$("response");block.scrollIntoView({block:"nearest"});notify([i.id,i.stance_note,i.pdf_anchor].filter(Boolean).join(" · "))};$("issues").append(b);if(i.pdf_anchor&&model.has_pdf)$("issues").append(pdfLink(i.pdf_anchor,i.pdf_anchor.match(/p(?:age)?\.?\s*(\d+)/i)?.[1]||1))}}
-  if(r&&!groups.size)$("issues").append(el("blockquote",r.raw_text));
-  for(const f of Object.values(s.followups||{}).filter(f=>f.reviewer_id===target))$("issues").append(el("h3","Follow-up"),el("blockquote",f.raw_text));
+  for(const [group,items] of groups){$("issues").append(el("h3",group));for(const i of items){const b=el("button",i.id+" · "+i.summary,"issue");b.onclick=()=>{const block=$("response");block.scrollIntoView({block:"nearest"});notify([i.id,i.stance_note,i.pdf_anchor].filter(Boolean).join(" · "))};$("issues").append(b,quote(model.quote_html[i.id]));if(i.pdf_anchor&&model.has_pdf)$("issues").append(pdfLink(i.pdf_anchor,i.pdf_anchor.match(/p(?:age)?\.?\s*(\d+)/i)?.[1]||1))}}
+  if(r&&!groups.size)$("issues").append(quote(model.review_html[r.reviewer_id]));
+  for(const f of Object.values(s.followups||{}).filter(f=>f.reviewer_id===target))$("issues").append(el("h3","Follow-up"),quote(model.followup_html[f.note_id]));
+  typeset($("issues"));
   if(model.has_pdf)$("issues").append(el("p",""),pdfLink("Frozen submission PDF"));
   $("target").textContent=target==="common"?"Common response":"Response to "+target;
   const limit=target==="common"?model.limits.common:model.limits.review,n=d?.char_count||0;$("count").textContent=`${n.toLocaleString()} / ${limit.toLocaleString()} characters`;$("budget").max=limit;$("budget").value=n;$("budget").classList.toggle("over",n>limit);
@@ -29,8 +31,8 @@ function render(){
 function drawSelection(){$("selection").textContent=selected||"No passage selected";$("queue").disabled=$("suggest").disabled=!selected||!$("instruction").value.trim()}
 async function refresh(force=false){try{const next=await api("/api/workspace"),sig=JSON.stringify(next);if(force||sig!==signature){signature=sig;model=next;render()}return true}catch(e){notify(e.message);return false}}
 $("reload").onclick=()=>refresh(true);$("preset").onchange=e=>{$("instruction").value=e.target.value;drawSelection()};$("instruction").oninput=drawSelection;
-document.addEventListener("selectionchange",()=>{const s=getSelection();if(s?.toString().trim()&&$("response").contains(s.anchorNode)&&$("response").contains(s.focusNode)){selected=s.toString();drawSelection()}});
-document.addEventListener("keydown",e=>{const s=getSelection();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="l"&&s?.toString().trim()&&$("response").contains(s.anchorNode)&&$("response").contains(s.focusNode)){e.preventDefault();selected=s.toString();drawSelection();$("instruction").focus()}});
+document.addEventListener("selectionchange",()=>{const text=selectedSource($("response"));if(text){selected=text;drawSelection()}});
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="l"){const text=selectedSource($("response"));if(text){e.preventDefault();selected=text;drawSelection();$("instruction").focus()}}});
 const payload=()=>({target,selected_text:selected,instruction:$("instruction").value});
 $("queue").onclick=async()=>{try{await api("/api/queue",payload());selected="";$("instruction").value="";notify("Feedback queued.");await refresh(true)}catch(e){notify(e.message)}};
 $("copy").onclick=async()=>{if(!await refresh()||$("copy").disabled)return;try{await navigator.clipboard.writeText(model.state.drafts[target].rendered_text);notify("Response copied.")}catch(e){notify(e.message)}};

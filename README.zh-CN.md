@@ -92,28 +92,13 @@
 
 仅需 **Python 3.11+**（无需 Node 运行时、无需外部数据库、无需内置模型 API Key）。
 
-### 方式一：60 秒离线试用（无需论文或账号）
-
-从仓库根目录运行（首次使用请先 `git clone https://github.com/Zhoujun-Ye/RebuttalFlow.git && cd RebuttalFlow`）：
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后，在含有 `reviews.md` 的论文目录运行下面一行（用 `# R1`、`# R2` 区分审稿人）。不用克隆仓库：
 
 ```sh
-uv tool install --from . rebuttalflow
-demo=$(mktemp -d)
-uv run --no-project --with . python examples/lightweight_workspace_demo/run.py --output "$demo"
-rebuttal --project-dir "$demo" ui
+uvx rebuttalflow init reviews.md --client claude
 ```
 
-打开终端打印的 `http://127.0.0.1:...` 地址，选中 **R1** 即可体验回复预览、活数据绑定表格、字符进度条与终检信号灯。
-
-### 方式二：接入你自己的论文与 Coding Agent
-
-在论文目录中放入 `reviews.md`（用 `# R1`、`# R2` 区分审稿人，或使用导出的 JSON），一行命令完成初始化与 Agent 接入：
-
-```sh
-rebuttal init reviews.md --pdf submission.pdf --venue iclr --client codex
-```
-
-*（Claude Code 或 Cursor 用户将 `codex` 替换为 `claude` 或 `cursor`。仅写入项目级 MCP 配置与 Thin Skill，绝不修改全局设置。）*
+Codex 和 Cursor 分别用 `--client codex` 和 `--client cursor`。命令只在当前项目写入 MCP 配置与 Skill；可加 `--pdf submission.pdf` 登记冻结稿。手头没有审稿意见？可以直接[体验导师审阅页](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)，或[运行离线合成演练](examples/lightweight_workspace_demo/README.md)。
 
 在该目录重新打开你的 Coding Agent，直接发送：
 
@@ -122,6 +107,8 @@ rebuttal init reviews.md --pdf submission.pdf --venue iclr --client codex
 ```
 
 **Rebuttal 期间高频常用命令：**
+
+下面的 `rebuttal` 都可换成 `uvx rebuttalflow`，也可先用 `uv tool install rebuttalflow` 安装常用命令。本机审阅台和单文件导师页均用内置 KaTeX 渲染行内 `$...$` 和独立公式 `$$...$$`，无需 CDN、在线字体或 Node 运行时。
 
 ```sh
 rebuttal brief                              # 第二天新开会话：一键恢复全局简报
