@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Terminal } from "lucide-react";
 import { useText } from "../data/i18n";
-import { site, auditCommand, source } from "../data/site";
+import { site, source } from "../data/site";
 import { Command, Tabs, Panel } from "./Controls";
 export function QuickstartCard() {
   const t = useText(),
-    [tab, set] = useState(2);
+    [tab, set] = useState(1);
   const modes = [
-    t("Offline demo", "离线演练"),
     t("Advisor pack", "导师审阅页"),
     t("Connect Codex", "接入 Codex"),
     t("Local review desk", "本机审阅台"),
@@ -36,14 +35,7 @@ export function QuickstartCard() {
           <p>
             {
               [
-                t(
-                  "From the checkout, in a Python 3.11+ virtual environment. Runs offline after installation; nothing is posted.",
-                  "从仓库根目录的 Python 3.11+ 虚拟环境启动。安装后离线运行，不会发帖。",
-                ),
-                t(
-                  "From the installed checkout, build an offline advisor pack from public reviews and a published results table.",
-                  "在已安装的仓库根目录，用公开评审和论文结果表生成离线导师审阅页。",
-                ),
+                t("Export an offline HTML file from your initialized paper directory.", "在已初始化的论文目录中导出离线 HTML 审阅页。"),
                 t(
                   "In a new paper directory with reviews.md, import the reviews and configure Codex. For Claude Code, replace codex with claude.",
                   "在含 reviews.md 的新论文目录中导入评审并配置 Codex。Claude Code 用户把 codex 换成 claude。",
@@ -58,8 +50,7 @@ export function QuickstartCard() {
           <Command
             command={
               [
-                ["python -m pip install -e .", site.offline].join("\n"),
-                auditCommand,
+                "uvx rebuttalflow share",
                 site.codex,
                 "uvx rebuttalflow ui --port 8765",
               ][tab]

@@ -77,10 +77,6 @@ async function projectPage(p, width, lang) {
   assert.equal(await project.locator("#example").count(), 0);
   assert.doesNotMatch(await project.innerText(), /82\.3%|Noise2Same|\bC[123]\b|BSD68|SIDD|22\.26|27\.95/);
   assert.equal(await project.locator("#contributions .workflow-line").count(), 3);
-  const tour = project.locator(".walkthrough");
-  await tour.locator("summary").click();
-  await tour.locator("img").evaluate(img => img.decode());
-  await tour.locator("summary").click();
   const caseLink = p.locator('a[href="#evidence-audit"]');
   assert.equal(await caseLink.count(), 1);
   if (!(await caseLink.isVisible())) await p.locator(".menu").click();
@@ -89,13 +85,7 @@ async function projectPage(p, width, lang) {
   assert.match(await p.locator("#evidence-audit [role=tabpanel]").innerText(), /BSD68/);
   await p.goBack();
   await project.waitFor();
-  const replay = project.locator(".replay-tool");
-  assert.match(await replay.innerText(), /78\.4%/);
-  await replay.getByRole("tab").nth(1).click();
-  assert.match(await replay.getByRole("tabpanel").innerText(), /70\.0%[\s\S]*(needs review|需要复核)/);
-  await replay.getByRole("tab").nth(1).press("ArrowRight");
-  assert.match(await replay.getByRole("tabpanel").innerText(), /lowered accuracy|降低了/);
-  assert.equal(await project.locator('.hero-resources a[href="./review-demo.html"]').count(), 1);
+  assert.equal(await project.locator('.hero-resources a[href="#quickstart"]').count(), 1);
   await layout(p);
   await p.evaluate(() => scrollTo(0, 0));
   if (shots) {
@@ -214,8 +204,8 @@ try {
       await evidenceCase(p, lang, w);
       await p.locator('.hero-resources a[href="#quickstart"]').click();
       await p.locator("#quickstart").waitFor();
-      assert.equal(await p.locator("#quickstart [role=tab]").count(), 4);
-      for (let m = 0; m < 4; m++) {
+      assert.equal(await p.locator("#quickstart [role=tab]").count(), 3);
+      for (let m = 0; m < 3; m++) {
         await p.locator("#modes-tab-" + m).click();
         const cmd = p.locator("#modes-panel .command");
         await cmd.locator("button").click();
@@ -232,11 +222,11 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await withTimeout(ctx.close(), 10_000, "Website context close");
-    console.log(w + "px: EN + 中文 passed (evidence replay, advisor pack, case study, commands, layout)");
+    console.log(w + "px: EN + 中文 passed (case study, commands, layout)");
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  assert.equal(copies, 24);
+  assert.equal(copies, 18);
   console.log(
     copies + " Quickstart clipboard checks; project and public case checks; 0 console/runtime/HTTP errors; 0 external requests.",
   );

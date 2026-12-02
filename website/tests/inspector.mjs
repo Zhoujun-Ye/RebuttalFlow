@@ -118,12 +118,6 @@ export async function verifyInspector(browser,shots){
     assert.equal(imported.anchors[formulaNote.comment_id],"present");
     assert(JSON.parse(cli("feedback","list")).comments.some(c=>c.instruction==="Check the matched settings."&&c.target==="R1"));
     assert.deepEqual(network,[]);assert.deepEqual(errors,[]);
-    const publicPack=new URL("../public/review-demo.html",import.meta.url);
-    await page.goto(publicPack.href);
-    await page.locator("math").first().waitFor({state:"attached"});
-    assert.equal(await page.locator(".math-error").count(),0);
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    assert.deepEqual(network,[]);assert.deepEqual(errors,[]);
     console.log("v0.3 inspector: desktop/mobile, live table, selection queue and offline HTML annotation round trip passed.");
   }catch(error){
     failure=error;

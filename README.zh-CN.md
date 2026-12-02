@@ -7,7 +7,6 @@
 
 <p>
   <a href="https://zhoujun-ye.github.io/RebuttalFlow/"><strong>项目主页</strong></a> ·
-  <a href="https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html"><strong>在线体验导师审阅页</strong></a> ·
   <a href="#快速开始"><strong>快速开始</strong></a> ·
   <a href="docs/cli-guide.md"><strong>CLI 指南</strong></a> ·
   <a href="docs/author-response-guide.md"><strong>作者回复指南</strong></a> ·
@@ -49,8 +48,6 @@ Codex 或 Cursor 用户把 `claude` 换成 `codex` 或 `cursor`。这条命令�
 
 现在的强基模与 Coding Agent 已经很少凭空编造数字。真正把作者折磨到崩溃的，是 7 天高压 Rebuttal 里的 **跨会话失忆、实验重跑后数字漏改、精确字符压榨、以及和导师来回传批注的割裂体验**：
 
-> 如果一组实验重跑后从 **78.4%** 降到 **70.0%**，跌破 **72.6%** 的基线，只改掉数字远远不够——两封引用同一实验的回复，结论都必须重读改写。RebuttalFlow 会同步刷新所有关联草稿中的数字与表格，并主动标出受影响的回复交还作者判断。*（见[可复现合成示例](examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment)。）*
-
 | 7 天 Rebuttal 的真实痛点 | 裸用 Coding Agent 对话 | Coding Agent + **RebuttalFlow** |
 | --- | --- | --- |
 | **跨天 / 开十几个对话窗** | 每天早上重新贴审稿意见、口述实验进度 | **`rebuttal brief`** 一秒恢复待解问题、口径、截止时间与剩余字符 |
@@ -80,7 +77,7 @@ Codex 或 Cursor 用户把 `claude` 换成 `codex` 或 `cursor`。这条命令�
 
 ### 5. 三栏本机审阅台与单文件离线导师批注（`rebuttal ui` · `share` · `feedback`）
 - **三栏审阅驾驶舱（`rebuttal ui`）**：零 Node 运行时依赖、仅监听 `127.0.0.1` 的本地审阅台——左栏对照审稿原话与冻结 PDF 锚点，中栏实时预览回复、字符进度条与活数字来源徽章，右栏支持划词排队改稿指令（及可选本机 CLI Agent 建议 diff）。
-- **单文件离线导师审阅页（`rebuttal share`）**：发给导师的只有[一个 HTML 文件](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)。导师页和本机审阅台都用内置 KaTeX 离线渲染行内和独立公式。导师可以直接选中公式写批注；将 `advisor-comments.json` 导回项目后，批注仍能定位到原始 TeX。
+- **单文件离线导师审阅页（`rebuttal share`）**：发给导师的只有一个 HTML 文件。导师页和本机审阅台都用内置 KaTeX 离线渲染行内和独立公式。导师可以直接选中公式写批注；将 `advisor-comments.json` 导回项目后，批注仍能定位到原始 TeX。
 
 ### 6. 隔离红队盲测与多轮讨论追问（`redteam` · `review add-followup` · `thread`）
 - **信息隔离红队（`rebuttal redteam prepare`）**：按白名单构造仅含冻结 PDF 参考、对应审稿原话与最终回复的盲测包，屏蔽内部草稿历史与导师笔记，从独立审稿人或 AC 视角挑出避重就轻与口径矛盾。
@@ -89,19 +86,9 @@ Codex 或 Cursor 用户把 `claude` 换成 `codex` 或 `cursor`。这条命令�
 
 ---
 
-## 实际操作录屏
-
-<p align="center">
-  <img src="docs/assets/review-walkthrough.gif" alt="实际操作录屏：恢复简报、查文献与问题优先级、同步实验表、检查短稿、导回导师批注" width="92%">
-  <br>
-  <sub>端到端本地演练：恢复跨会话简报 → 拆解与绑定 CSV → 重跑同步与漂移告警 → 精准检查与压缩 → 导回导师批注</sub>
-</p>
-
----
-
 ## 写第一条回复
 
-需要登记冻结的投稿 PDF，可以在[初始化命令](#快速开始)末尾加 `--pdf submission.pdf`。手头没有审稿意见？可以直接[体验导师审阅页](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html)，或[运行离线合成演练](examples/lightweight_workspace_demo/README.md)。
+需要登记冻结的投稿 PDF，可以在[初始化命令](#快速开始)末尾加 `--pdf submission.pdf`。
 
 在该目录重新打开你的 Coding Agent，直接发送：
 
