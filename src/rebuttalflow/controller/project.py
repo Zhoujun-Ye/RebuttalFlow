@@ -154,8 +154,13 @@ class Project:
                 drafts.append(draft)
 
         with locked(self.workspace.state / ".lock", self.lock_timeout):
-            replay(self.workspace, on_event=capture)
+            state = replay(self.workspace, on_event=capture)
         if not drafts:
+            if target == "common" or (
+                state.review
+                and any(r.reviewer_id == target for r in state.review.reviewers)
+            ):
+                raise ValueError(f"No saved drafts for {target}")
             raise ValueError(f"Unknown draft target: {target}")
         return drafts
 

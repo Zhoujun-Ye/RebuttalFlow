@@ -19,8 +19,9 @@
 | `metric impact M1` | 查看 M1 的源路径、关联问题，以及使用该指标的草稿目标。只读取已经保存的工作区，源文件暂时离线时也可查询。 |
 | `check [--target R1] [--json]` | 有阻断项则非零退出。按审稿人/公共预算计数，统一换行为 LF 后按 UTF-16 计算。 |
 | `export [--out NEW_DIR] [--format openreview\|one-page-tex] [--target R1]` | 默认检验并导出整个工作区。可重复 `--target` 只准备指定回复。如果选定评审的问题由公共回复覆盖，把 `--target common` 一并加入。 |
-| `ui [--port 0] [--enable-agent-bridge]` | 三栏 loopback 审阅。默认划词只入队；启用桥接还需配置 `default_agent`，生成建议后须手工接受。 |
+| `ui [--port 0] [--enable-agent-bridge]` | 默认划词只入队。配置 `default_agent` 并启用桥接后，可对含公式的选区提出修改；改稿按原始 Markdown 唯一匹配，须由作者接受。无法唯一定位时仍可留批注。 |
 | `share [--out review-pack.html] [--target R1]` | 导出供导师或合作者批注的 HTML。可重复 `--target` 只分享选择的评审和当前回复。标题显示草稿版本，批注仍用 `feedback import advisor-comments.json` 回收。 |
+| `feedback import FILE` | 相对路径优先从 `--project-dir` 读取；项目中没有此文件时才查找当前终端目录并提示。下载目录中的文件也可直接使用绝对路径。 |
 
 先保存完整的证据稿（可超长）。只在需要压缩时，用 `review compress-check R1 --candidate short.md` 预检项目目录内的短稿模板，不修改原稿。看 `missing_locked_spans` 和 `removed_bindings`，逐题确认范围和结论；通过后才保存新版本，再运行全局 `check`。隐藏维护入口：`state rebuild` 恢复派生文件；`mcp serve` 为 stdio 入口；`squeeze-check` 保留为兼容别名。
 
@@ -59,6 +60,8 @@ confidence_scale: {min: 0, max: 100}
 历史复盘时，用 `review thread R1 forum.json --through NOTE_ID` 只读通往该条消息的回复链，不读取更晚的答复或旁支。MCP 对应 `get_context(kind="thread", id="R1", source_export="forum.json", through="NOTE_ID")`。
 
 首轮与讨论按**单条消息**计数。若各评审首轮表单相同，可在 `init` 时传 `--initial-invitation ID`，从 OpenReview 表单正文的 `maxLength` 设置首轮预算。不传时的会议预设不是官方限额。保留首轮导出；收到追问后，另写回复，不消耗也不扩大首轮预算。用下列命令分别检查渲染后的正文（包括 Markdown 表格）；各评审表单不同时逐一指定实际 ID：
+
+表单必须由作者明确指定：`Rebuttal` 读取 `rebuttal`，`Author_Response` 读取 `response`，`Official_Comment` 读取 `comment`。不会推断邀请、回退到 `Public_Comment` 或向 OpenReview 发帖。
 
 ```sh
 rebuttal review check-message R1-initial.md "$REBUTTAL_INVITATION" rebuttal

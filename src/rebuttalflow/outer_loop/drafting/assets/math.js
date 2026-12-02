@@ -1,7 +1,11 @@
 // Browser-native MathML needs no web fonts, styles from a CDN, or Node runtime.
-function typeset(root) {
+function typeset(root, editable=false) {
   for (const node of root.querySelectorAll(".rf-math:not([data-rendered])")) {
-    const tex = node.textContent;
+    const raw = node.textContent, tex = raw.trim();
+    if (editable) {
+      const delimiter = node.dataset.mode === "block" ? "$$" : "$";
+      node.dataset.markdown = delimiter + raw + delimiter;
+    }
     try {
       if (tex.length > 8192) throw Error("Formula too long");
       katex.render(tex, node, {output:"mathml", displayMode:node.dataset.mode==="block",
@@ -15,7 +19,7 @@ function typeset(root) {
 }
 
 // Keep a selected equation anchored to its TeX, not the browser's visual glyphs.
-function selectedSource(root) {
+function selectedSource(root, markdown=false) {
   const s = getSelection();
   if (!root || !s?.rangeCount || s.isCollapsed ||
       !root.contains(s.anchorNode) || !root.contains(s.focusNode)) return "";
@@ -27,7 +31,8 @@ function selectedSource(root) {
   const fragment = range.cloneContents();
   const nodes = fragment.querySelectorAll(".rf-math");
   for (const node of nodes) {
-    node.replaceWith(node.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? node.textContent);
+    const tex = node.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? node.textContent;
+    node.replaceWith(markdown ? (node.dataset.markdown ?? tex) : tex);
   }
   const text = nodes.length ? fragment.textContent : s.toString();
   return text.trim() ? text : "";

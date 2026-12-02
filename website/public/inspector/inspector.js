@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text??"";if(cls)e.className=cls;return e};
 const quote=html=>{const e=el("blockquote");e.innerHTML=html;return e};
-let model,target="",selected="",job=null,signature="";
+let model,target="",selected="",editSource="",job=null,signature="";
 function pdfLink(label,page=1){const a=el("a",label);a.href="/api/frozen-pdf#page="+page;a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();$("pdf-pane").hidden=false;$("pdf-frame").src=a.href;$("pdf-pane").scrollIntoView({block:"nearest"})};return a}
 $("close-pdf").onclick=()=>{$("pdf-pane").hidden=true;$("pdf-frame").removeAttribute("src")};
 const notify=msg=>{$("notice").textContent=msg};
@@ -21,7 +21,7 @@ function render(){
   $("target").textContent=target==="common"?"Common response":"Response to "+target;
   const limit=target==="common"?model.limits.common:model.limits.review,n=d?.char_count||0;$("count").textContent=`${n.toLocaleString()} / ${limit.toLocaleString()} characters`;$("budget").max=limit;$("budget").value=n;$("budget").classList.toggle("over",n>limit);
   $("response").innerHTML=model.html[target]||"";if(!d)$("response").append(el("p","No saved response."));
-  typeset($("response"));
+  typeset($("response"),true);
   $("bindings").replaceChildren();for(const id of d?.bound_metric_ids||[]){const m=s.metrics[id];if(!m)continue;const b=el("span",id,"metric");b.tabIndex=0;b.title=[m.source_path,...Object.entries(m.scalars).filter(([k,v])=>m.previous_scalars[k]!==undefined&&m.previous_scalars[k]!==v).map(([k,v])=>k+": "+m.previous_scalars[k]+" → "+v),m.linked_issue_ids.join(", ")].filter(Boolean).join("\n");$("bindings").append(b)}
   const findings=model.preflight.findings,local=findings.filter(f=>f.target===target||f.target==="workspace");$("findings").replaceChildren(...local.map(f=>el("li",f.message,f.severity)));
   $("lights").replaceChildren(...Object.entries({Anonymity:["forbidden_term","email","local_path","repository","self_reference"],Syntax:["latex_macro","placeholder","math_delimiter","math_underscore","table","char_limit","locked_span"],Coverage:["uncovered","missing_draft"],Drift:["stale","inconsistent","unsynced_metric","binding_mismatch"]}).map(([name,codes])=>{const bad=findings.filter(f=>codes.includes(f.code));const b=el("span",name+(bad.length?" · "+bad.length:" ✓"),"signal"+(bad.some(f=>f.severity==="error")?" bad":bad.length?" warning":""));b.title=bad.map(f=>f.message).join("\n")||"Clear";return b}));
@@ -31,10 +31,11 @@ function render(){
 function drawSelection(){$("selection").textContent=selected||"No passage selected";$("queue").disabled=$("suggest").disabled=!selected||!$("instruction").value.trim()}
 async function refresh(force=false){try{const next=await api("/api/workspace"),sig=JSON.stringify(next);if(force||sig!==signature){signature=sig;model=next;render()}return true}catch(e){notify(e.message);return false}}
 $("reload").onclick=()=>refresh(true);$("preset").onchange=e=>{$("instruction").value=e.target.value;drawSelection()};$("instruction").oninput=drawSelection;
-document.addEventListener("selectionchange",()=>{const text=selectedSource($("response"));if(text){selected=text;drawSelection()}});
-document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="l"){const text=selectedSource($("response"));if(text){e.preventDefault();selected=text;drawSelection();$("instruction").focus()}}});
-const payload=()=>({target,selected_text:selected,instruction:$("instruction").value});
+function captureSelection(){const root=$("response"),text=selectedSource(root);if(!text)return false;selected=text;editSource=selectedSource(root,true);drawSelection();return true}
+document.addEventListener("selectionchange",captureSelection);
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="l"&&captureSelection()){e.preventDefault();$("instruction").focus()}});
+const payload=(text=selected)=>({target,selected_text:text,instruction:$("instruction").value});
 $("queue").onclick=async()=>{try{await api("/api/queue",payload());selected="";$("instruction").value="";notify("Feedback queued.");await refresh(true)}catch(e){notify(e.message)}};
 $("copy").onclick=async()=>{if(!await refresh()||$("copy").disabled)return;try{await navigator.clipboard.writeText(model.state.drafts[target].rendered_text);notify("Response copied.")}catch(e){notify(e.message)}};
-$("suggest").onclick=async()=>{try{job=(await api("/api/suggest",payload())).job_id;const id=job;notify("Preparing suggestion…");while(job===id){const j=await api("/api/job/"+id);if(j.status==="ready"){const accept=el("button","Accept edit");accept.onclick=async()=>{try{await api("/api/accept",{job_id:id});job=null;selected="";await refresh(true);notify("Edit accepted.")}catch(e){notify(e.message)}};$("proposal").replaceChildren(el("blockquote",j.before,"removed"),el("blockquote",j.after,"added"),accept);notify("");break}await new Promise(r=>setTimeout(r,700))}}catch(e){notify(e.message)}};
+$("suggest").onclick=async()=>{try{job=(await api("/api/suggest",payload(editSource))).job_id;const id=job;notify("Preparing suggestion…");while(job===id){const j=await api("/api/job/"+id);if(j.status==="ready"){const accept=el("button","Accept edit");accept.onclick=async()=>{try{await api("/api/accept",{job_id:id});job=null;selected="";await refresh(true);notify("Edit accepted.")}catch(e){notify(e.message)}};$("proposal").replaceChildren(el("blockquote",j.before,"removed"),el("blockquote",j.after,"added"),accept);notify("");break}await new Promise(r=>setTimeout(r,700))}}catch(e){notify(e.message)}};
 await refresh(true);setInterval(()=>{if(!document.hidden&&!job&&!getSelection()?.toString())refresh()},5000);

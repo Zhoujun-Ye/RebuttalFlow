@@ -9,6 +9,12 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+_BODY_FIELDS = {
+    "Rebuttal": "rebuttal",
+    "Author_Response": "response",
+    "Official_Comment": "comment",
+}
+
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args: Any, **kwargs: Any) -> None:
@@ -70,11 +76,7 @@ def review_thread(
         invitations = n.get("invitations")
         if not role or not isinstance(invitations, list):
             continue
-        for kind, field in (
-            ("Rebuttal", "rebuttal"),
-            ("Author_Response", "response"),
-            ("Official_Comment", "comment"),
-        ):
+        for kind, field in _BODY_FIELDS.items():
             if kind != "Official_Comment" and role != "author":
                 continue
             if not any(
@@ -130,6 +132,17 @@ def forum_id(url: str) -> str:
     return ids[0]
 
 
+def invitation_body_field(invitation: str) -> str:
+    _, separator, kind = invitation.rpartition("/-/")
+    if (
+        not separator
+        or not re.fullmatch(r"[A-Za-z0-9_./-]+", invitation)
+        or kind not in _BODY_FIELDS
+    ):
+        raise ValueError("Select the exact response invitation for this phase")
+    return _BODY_FIELDS[kind]
+
+
 def message_limit(
     invitation: str,
     field: str,
@@ -137,17 +150,7 @@ def message_limit(
     token: str | None = None,
 ) -> int:
     """Use only the chosen posting form's body schema, never a title or public comment."""
-    suffix = invitation.rsplit("/-/", 1)[-1]
-    if (
-        "/-/" not in invitation
-        or not re.fullmatch(r"[A-Za-z0-9_./-]+", invitation)
-        or (field, suffix)
-        not in {
-            ("rebuttal", "Rebuttal"),
-            ("response", "Author_Response"),
-            ("comment", "Official_Comment"),
-        }
-    ):
+    if field != invitation_body_field(invitation):
         raise ValueError("Select the exact response invitation for this phase")
     if export is None:
         headers = {"Accept": "application/json"}

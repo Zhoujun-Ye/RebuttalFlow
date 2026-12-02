@@ -260,11 +260,6 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 selection = Selection.model_validate(body)
                 d = p.read().drafts[selection.target]
-                if (
-                    self.path == "/api/suggest"
-                    and selection.selected_text not in d.rendered_text
-                ):
-                    raise ValueError("Selection is out of date")
                 if self.path == "/api/queue":
                     WorkspaceTools(p).manage_feedback(
                         "queue",
@@ -284,8 +279,13 @@ class Handler(BaseHTTPRequestHandler):
                 agent = p.config().default_agent
                 if agent == "none":
                     raise ValueError("Set default_agent in config.yaml first")
-                if d.template_text.count(selection.selected_text) != 1:
-                    raise ValueError("Select a unique passage outside metric bindings")
+                if any(
+                    text.count(selection.selected_text) != 1
+                    for text in (d.rendered_text, d.template_text)
+                ):
+                    raise ValueError(
+                        "Select a unique passage matching the current Markdown outside metric bindings, or queue feedback"
+                    )
                 with self.host.mutex:
                     if any(not j[2].done() for j in self.host.jobs.values()):
                         raise ValueError("Another suggestion is running")
