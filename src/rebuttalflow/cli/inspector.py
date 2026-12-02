@@ -19,7 +19,7 @@ from rebuttalflow.models.workspace import scale_spec
 from rebuttalflow.orchestrator.blind import suggest
 from rebuttalflow.orchestrator.native import WorkspaceTools
 from rebuttalflow.outer_loop.drafting.render import render
-from rebuttalflow.outer_loop.drafting.share_html import metric_preview
+from rebuttalflow.outer_loop.drafting.share_html import metric_preview, preview
 from rebuttalflow.outer_loop.linters import check
 
 ASSETS = {
@@ -134,6 +134,17 @@ class Handler(BaseHTTPRequestHandler):
                         "html": {
                             k: metric_preview(d, state.metrics)
                             for k, d in state.drafts.items()
+                        },
+                        "review_html": {
+                            r.reviewer_id: preview(r.raw_text)
+                            for r in (state.review.reviewers if state.review else ())
+                        },
+                        "quote_html": {
+                            k: preview(i.original_quote)
+                            for k, i in state.issues.items()
+                        },
+                        "followup_html": {
+                            k: preview(f.raw_text) for k, f in state.followups.items()
                         },
                         "preflight": check(p, state=state),
                     },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
-import {mkdtemp,readFile,mkdir,rm} from "node:fs/promises";
+import {mkdtemp,readFile,writeFile,mkdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
@@ -18,7 +18,9 @@ export async function verifyInspector(browser,shots){
     await prepareContext(ctx);
     const page=await ctx.newPage();
     runCommand(join(bin,"..","python"),[demo,"--output",root]);
-    cli("share");
+    const tex=String.raw`\mathcal{L}(\theta)`;
+    const draft="The loss is $"+tex+"$.\n\n$$\n\\frac{1}{2}\n$$\n\nLiteral: `$x$`. Unsupported: $\\unknowncommand$.";
+    const mathCall={jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"save_draft",arguments:{target:"common",template_text:draft}}};
     proc=spawn(bin,["--project-dir",root,"ui","--port","0"],{stdio:["ignore","pipe","pipe"]});
     proc.stdout.on("data",chunk=>{stdout=(stdout+chunk).slice(-64_000)});
     proc.stderr.on("data",chunk=>{stderr=(stderr+chunk).slice(-64_000)});
@@ -58,8 +60,37 @@ export async function verifyInspector(browser,shots){
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(shots){await page.screenshot({path:join(shots,"v03-mobile.png")});await page.locator('section[aria-label="Feedback"]').scrollIntoViewIfNeeded();await page.screenshot({path:join(shots,"v03-mobile-feedback.png")})}
     const network=[];
+    const mathReply=JSON.parse(runCommand(bin,["--project-dir",root,"mcp","serve"],{input:JSON.stringify(mathCall)+"\n",encoding:"utf8"}));
+    assert.equal(mathReply.result.isError,false,JSON.stringify(mathReply));
+    await writeFile(join(root,"followup.md"),"Please explain $"+tex+"$.");
+    cli("review","add-followup","R3","followup.md");
+    cli("share");
+    await page.getByRole("button",{name:"Refresh workspace"}).click();
+    await page.locator("#issues blockquote math").first().waitFor();
     page.on("request",r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
+    const checkMath=async selector=>{
+      const area=page.locator(selector);
+      assert(await area.locator('[data-mode="inline"] math').first().isVisible());
+      assert(await area.locator('[data-mode="block"] math mfrac').isVisible());
+      assert.equal(await area.locator("code").innerText(),"$x$");
+      assert.equal(await area.locator(".math-error").innerText(),"\\unknowncommand");
+    };
+    assert(await page.locator("#issues blockquote math").first().isVisible());
+    await page.getByRole("button",{name:"common",exact:true}).click();
+    await checkMath("#response");
+    await select("#response .rf-math math mi");
+    assert.equal(await page.locator("#selection").innerText(),tex);
+    await page.getByLabel("Revision request").fill("Define the loss.");
+    await page.getByRole("button",{name:"Queue feedback"}).click();
+    await page.getByText("Author: Define the loss.").waitFor();
+    assert(network.every(u=>new URL(u).origin===origin));
+    network.length=0;
     await page.goto(pathToFileURL(join(root,"review-pack.html")).href);
+    await checkMath('section[data-target="common"] article');
+    await select('section[data-target="common"] article .rf-math math mi');
+    assert.equal(await page.locator("#quote").innerText(),tex);
+    await page.getByLabel("Comment",{exact:true}).fill("Check the loss definition.");
+    await page.getByRole("button",{name:"Add comment",exact:true}).click();
     await select('section[data-target="R1"] article p');
     await page.getByLabel("Comment",{exact:true}).fill("Check the matched settings.");
     await page.getByRole("button",{name:"Add comment",exact:true}).click();
@@ -67,6 +98,10 @@ export async function verifyInspector(browser,shots){
     await page.getByRole("button",{name:"Export comments JSON"}).click();
     const file=join(root,"advisor-comments.json");await(await download).saveAs(file);
     cli("feedback","import",file);
+    const imported=JSON.parse(cli("feedback","list","--check-anchors"));
+    const formulaNote=imported.comments.find(c=>c.instruction==="Check the loss definition.");
+    assert.equal(formulaNote.selected_text,tex);
+    assert.equal(imported.anchors[formulaNote.comment_id],"present");
     assert(JSON.parse(cli("feedback","list")).comments.some(c=>c.instruction==="Check the matched settings."&&c.target==="R1"));
     assert.deepEqual(network,[]);assert.deepEqual(errors,[]);
     const publicPack=new URL("../public/review-demo.html",import.meta.url);

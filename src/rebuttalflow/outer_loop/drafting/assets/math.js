@@ -13,3 +13,22 @@ function typeset(root) {
     node.dataset.rendered="true";
   }
 }
+
+// Keep a selected equation anchored to its TeX, not the browser's visual glyphs.
+function selectedSource(root) {
+  const s = getSelection();
+  if (!root || !s?.rangeCount || s.isCollapsed ||
+      !root.contains(s.anchorNode) || !root.contains(s.focusNode)) return "";
+  const range = s.getRangeAt(0).cloneRange();
+  const formula = n => (n.nodeType === 1 ? n : n.parentElement)?.closest(".rf-math");
+  const first = formula(range.startContainer), last = formula(range.endContainer);
+  if (first) range.setStartBefore(first);
+  if (last) range.setEndAfter(last);
+  const fragment = range.cloneContents();
+  const nodes = fragment.querySelectorAll(".rf-math");
+  for (const node of nodes) {
+    node.replaceWith(node.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? node.textContent);
+  }
+  const text = nodes.length ? fragment.textContent : s.toString();
+  return text.trim() ? text : "";
+}

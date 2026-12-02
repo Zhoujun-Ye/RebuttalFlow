@@ -8,8 +8,9 @@ mobile.onclick=()=>{mobile.hidden=true;byId("note").focus()};
 document.body.append(mobile);
 document.addEventListener("selectionchange", () => {
   const s = getSelection(), area = s.anchorNode?.parentElement?.closest(".passage");
-  if (!area || !area.contains(s.focusNode) || !s.toString().trim()) return;
-  selection = {target:area.closest("section").dataset.target, selected_text:s.toString()};
+  const text = selectedSource(area);
+  if (!text) return;
+  selection = {target:area.closest("section").dataset.target, selected_text:text};
   selectedRange = s.getRangeAt(0).cloneRange();
   mobile.hidden=false;
   byId("quote").textContent = selection.selected_text;
