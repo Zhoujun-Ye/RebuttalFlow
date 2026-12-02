@@ -19,9 +19,11 @@ export async function verifyInspector(browser,shots){
     const page=await ctx.newPage();
     runCommand(join(bin,"..","python"),[demo,"--output",root]);
     const tex=String.raw`\mathcal{L}(\theta)`;
-    const draft="The loss is $"+tex+"$.\n\n$$\n\\frac{1}{2}\n$$\n\nLiteral: `$x$`. Unsupported: $\\unknowncommand$.";
+    const paragraph="The loss is $ "+tex+" $.", block="$$\n\\frac{1}{2}\n$$";
+    const draft=paragraph+"\n\n"+block+"\n\nLiteral: `$x$`. Unsupported: $\\unknowncommand$.";
     const mathCall={jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"save_draft",arguments:{target:"common",template_text:draft}}};
-    proc=spawn(bin,["--project-dir",root,"ui","--port","0"],{stdio:["ignore","pipe","pipe"]});
+    const fixture=fileURLToPath(new URL("./inspector_fixture.py",import.meta.url));
+    proc=spawn(join(bin,"..","python"),["-I",fixture,root],{stdio:["ignore","pipe","pipe"]});
     proc.stdout.on("data",chunk=>{stdout=(stdout+chunk).slice(-64_000)});
     proc.stderr.on("data",chunk=>{stderr=(stderr+chunk).slice(-64_000)});
     const origin=await waitForInspector(proc);
@@ -78,6 +80,18 @@ export async function verifyInspector(browser,shots){
     assert(await page.locator("#issues blockquote math").first().isVisible());
     await page.getByRole("button",{name:"common",exact:true}).click();
     await checkMath("#response");
+    for(const [selector,expected] of [["#response p",paragraph],['#response [data-mode="block"] mfrac',block]]) {
+      await select(selector);
+      await page.getByLabel("Revision request").fill("Revise this equation.");
+      await page.getByRole("button",{name:"Propose edit"}).click();
+      await page.locator("#proposal .removed").waitFor();
+      assert.equal(await page.locator("#proposal .removed").textContent(),expected);
+      const accepted=page.waitForResponse(origin+"/api/accept");
+      await page.getByRole("button",{name:"Accept edit"}).click();
+      assert((await accepted).ok());
+      await page.getByText("Edit accepted.").waitFor();
+    }
+    assert.equal(await readFile(join(root,".rebuttal/drafts/common.rendered.md"),"utf8"),draft.replace("The loss","Our loss").replace("{2}","{3}"));
     await select("#response .rf-math math mi");
     assert.equal(await page.locator("#selection").innerText(),tex);
     await page.getByLabel("Revision request").fill("Define the loss.");

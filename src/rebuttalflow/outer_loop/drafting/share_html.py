@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import re
+from collections.abc import Sequence
 from html import escape
 from html.parser import HTMLParser
 from importlib.resources import files
@@ -8,6 +9,8 @@ from pathlib import Path
 from secrets import token_hex
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
+from markdown_it.utils import EnvType, OptionsDict
 from mdit_py_plugins.dollarmath import dollarmath_plugin
 
 from rebuttalflow.controller.project import Project
@@ -20,19 +23,34 @@ MARKDOWN = (
     MarkdownIt("commonmark", {"html": False})
     .enable("table")
     .disable(["image", "link", "autolink"])
-    .use(
-        dollarmath_plugin,
-        allow_labels=False,
-        double_inline=True,
-        renderer=lambda tex, opts: (
-            f'<span class="rf-math" data-mode="{"block" if opts["display_mode"] else "inline"}">{escape(tex)}</span>'
-        ),
-    )
+    .use(dollarmath_plugin, allow_labels=False, double_inline=True)
 )
 
 
-def preview(text: str) -> str:
-    return str(MARKDOWN.render(text))
+def _math_html(
+    _renderer: object,
+    tokens: Sequence[Token],
+    idx: int,
+    options: OptionsDict,
+    env: EnvType,
+) -> str:
+    token = tokens[idx]
+    mode = "inline" if token.markup == "$" else "block"
+    # Feedback anchors use visible TeX. The editor also needs the untrimmed token
+    # so a suggested replacement can be checked against the exact saved Markdown.
+    tex = token.content if env.get("editable_math") else token.content.strip()
+    node = f'<span class="rf-math" data-mode="{mode}">{escape(tex)}</span>'
+    if token.block:
+        return f'<div class="math block">\n{node}\n</div>\n'
+    return f'<span class="math inline">{node}</span>'
+
+
+for _kind in ("math_inline", "math_inline_double", "math_block"):
+    MARKDOWN.add_render_rule(_kind, _math_html)
+
+
+def preview(text: str, *, editable_math: bool = False) -> str:
+    return str(MARKDOWN.render(text, {"editable_math": editable_math}))
 
 
 def metric_preview(
@@ -78,7 +96,7 @@ def metric_preview(
         )
         return marker
 
-    html = preview(TOKEN.sub(token, d.template_text))
+    html = preview(TOKEN.sub(token, d.template_text), editable_math=not shared)
     for marker, content in replacements:
         html = html.replace(marker, content)
     return html

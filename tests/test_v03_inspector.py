@@ -42,6 +42,45 @@ def service(p, bridge=False):
             thread.join()
 
 
+def test_bridge_replaces_only_a_unique_exact_math_passage(tmp_path, monkeypatch):
+    p = Project(tmp_path)
+    p.init(WorkspaceConfig(project_name="Math", default_agent="claude"))
+    selected = r"The loss is $ L(\theta) $."
+    block = "$$\n" + r"\frac{1}{2}" + "\n$$"
+    draft = selected + "\n\n" + block + "\n\n$x$ and $x$."
+    WorkspaceTools(p).save_draft("common", draft)
+    calls = []
+
+    def edit(agent, source, instruction):
+        calls.append(source)
+        return source.replace("loss", "objective").replace("{2}", "{3}")
+
+    monkeypatch.setattr("rebuttalflow.cli.inspector.suggest", edit)
+    with service(p, True) as http:
+        assert (
+            http(
+                "/api/suggest",
+                {"target": "common", "selected_text": "$x$", "instruction": "Revise"},
+            )[0]
+            == 400
+        )
+        for text in (selected, block):
+            status, _, result = http(
+                "/api/suggest",
+                {"target": "common", "selected_text": text, "instruction": "Revise"},
+            )
+            assert status == 202, result
+            job = json.loads(result)["job_id"]
+            for _ in range(100):
+                if json.loads(http("/api/job/" + job)[2])["status"] == "ready":
+                    break
+            assert http("/api/accept", {"job_id": job})[0] == 200
+    assert calls == [selected, block]
+    assert p.read().drafts["common"].template_text == draft.replace(
+        "loss", "objective"
+    ).replace("{2}", "{3}")
+
+
 @pytest.mark.parametrize("replacement", ["Second", "{{metric:M1.unknown}}"])
 def test_ui_and_optional_bridge(tmp_path, monkeypatch, replacement):
     p = Project(tmp_path)
