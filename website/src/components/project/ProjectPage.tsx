@@ -1,28 +1,19 @@
 import { useState } from "react";
 import {
   ArrowDown,
-  ArrowRight,
-  BookOpen,
   Compass,
   FileSearch,
   GitCompareArrows,
   Layers,
   Maximize2,
-  PlayCircle,
   Scale,
   ShieldCheck,
   Terminal,
 } from "lucide-react";
 import { useText } from "../../data/i18n";
-import { source } from "../../data/site";
-import { Panel, Tabs } from "../Controls";
 import { QuickstartCard } from "../QuickstartCard";
 import "../../styles/project.css";
 
-const walkthrough = new URL(
-  "../../../../docs/assets/review-walkthrough.gif",
-  import.meta.url,
-).href;
 const figure = new URL(
   "../../../../docs/assets/rebuttalflow-features.png",
   import.meta.url,
@@ -31,95 +22,6 @@ const editable = new URL(
   "../../../../docs/assets/rebuttalflow-features.excalidraw",
   import.meta.url,
 ).href;
-
-function EvidenceReplay() {
-  const t = useText();
-  const [step, select] = useState(0);
-  const deltaText = step
-    ? t("−2.6% vs baseline", "低于基线 2.6%")
-    : t("+5.8% vs baseline", "高于基线 5.8%");
-  return (
-    <section className="desk-band" id="mechanism">
-      <div className="desk-title">
-        <span className="band-kicker">{t("Live metric binding", "活数据联动")}</span>
-        <h2>{t("One CSV. Two replies.", "一份 CSV，两封回复。")}</h2>
-        <p>
-          {t(
-            "R1 and R3 cite the same retrieval experiment. When a rerun finishes, RebuttalFlow refreshes both drafts and tables together—and flags the conclusion for the author to revisit.",
-            "R1 和 R3 引用同一组检索实验。重跑结束后，RebuttalFlow 同步刷新两封回复里的数字和表格，并提醒作者重新审视结论。",
-          )}
-        </p>
-        <a href={source("examples/lightweight_workspace_demo/README.md")}>
-          {t("Reproduce this synthetic example", "复现这个合成示例")}{" "}
-          <ArrowRight size={15} />
-        </a>
-      </div>
-      <div className="replay-tool">
-        <Tabs
-          id="evidence-run"
-          label={t("Experiment state", "实验状态")}
-          selected={step}
-          onSelect={select}
-          options={[
-            t("Original run", "初次实验"),
-            t("After sync", "同步后"),
-            t("Author revision", "作者修订"),
-          ]}
-        />
-        <Panel id="evidence-run" selected={step}>
-          <div className="replay-file">
-            <span>retrieval.csv</span>
-            <span className={"replay-delta tone-" + step}>{deltaText}</span>
-          </div>
-          <dl>
-            <div>
-              <dt>{t("Matched baseline", "匹配的基线")}</dt>
-              <dd>72.6%</dd>
-            </div>
-            <div>
-              <dt>{t("With retrieval", "启用检索")}</dt>
-              <dd className={step ? "shifted" : ""}>
-                {step ? "70.0%" : "78.4%"}
-              </dd>
-            </div>
-          </dl>
-          <div className={"replay-conclusion tone-" + step}>
-            <div className="replay-targets">
-              <small>R1 + R3</small>
-              <span className="replay-badge">
-                {
-                  [
-                    t("Synced", "已同步"),
-                    t("Drift flagged", "已标漂移"),
-                    t("Qualified", "已修订"),
-                  ][step]
-                }
-              </span>
-            </div>
-            <p>
-              {
-                [
-                  t(
-                    "Retrieval improved accuracy on the matched split.",
-                    "在匹配的划分上，检索提高了准确率。",
-                  ),
-                  t(
-                    "The numbers changed. The earlier claim of improvement needs review.",
-                    "数值已更新；原先“检索提高准确率”的结论需要复核。",
-                  ),
-                  t(
-                    "With the same token budget, retrieval lowered accuracy on this split.",
-                    "在相同 token 预算下，检索降低了这个划分上的准确率。",
-                  ),
-                ][step]
-              }
-            </p>
-          </div>
-        </Panel>
-      </div>
-    </section>
-  );
-}
 
 function CapabilityShowcase() {
   const t = useText();
@@ -246,11 +148,7 @@ export function ProjectPage() {
           )}
         </p>
         <div className="hero-resources">
-          <a className="desk-action" href="./review-demo.html">
-            <BookOpen size={17} />
-            {t("Open an advisor pack", "打开导师审阅页")}
-          </a>
-          <a className="desk-secondary" href="#quickstart">
+          <a className="desk-action" href="#quickstart">
             <Terminal size={16} />
             {t("Local quickstart", "本机快速开始")}
           </a>
@@ -364,31 +262,6 @@ export function ProjectPage() {
           </a>
         </figcaption>
       </figure>
-
-      <EvidenceReplay />
-
-      <details className="walkthrough">
-        <summary>
-          <PlayCircle size={17} aria-hidden="true" />
-          <span>{t("Watch the package in action", "观看实际操作录屏")}</span>
-          <small>
-            {t(
-              "Brief → CSV sync → compression check → advisor feedback",
-              "简报恢复 → 实验同步 → 压字核验 → 导师批注回流",
-            )}
-          </small>
-        </summary>
-        <div className="walkthrough-body">
-          <img
-            src={walkthrough}
-            loading="lazy"
-            alt={t(
-              "Recorded CLI, local review desk and advisor feedback",
-              "实录：命令行、本地审阅台与导师批注回流",
-            )}
-          />
-        </div>
-      </details>
 
       <CapabilityShowcase />
 

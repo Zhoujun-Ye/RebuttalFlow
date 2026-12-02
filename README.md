@@ -7,7 +7,6 @@ Connect every reviewer question to live experiment results, exact posting limits
 
 <p>
   <a href="https://zhoujun-ye.github.io/RebuttalFlow/"><strong>Project Page</strong></a> ·
-  <a href="https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html"><strong>Live Advisor Pack Demo</strong></a> ·
   <a href="#quickstart"><strong>Quickstart</strong></a> ·
   <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/cli-guide.md"><strong>CLI Guide</strong></a> ·
   <a href="https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/docs/author-response-guide.md"><strong>Author Guide</strong></a> ·
@@ -49,8 +48,6 @@ For Codex or Cursor, replace `claude` with `codex` or `cursor`. This imports you
 
 Strong coding agents rarely fabricate numbers out of thin air anymore. What actually breaks during a stressful 7-day conference rebuttal is **cross-session amnesia, shifting experiment tables, brutal character limits, and messy advisor handoffs**:
 
-> When a late rerun drops from **78.4%** to **70.0%** — crossing below a **72.6%** baseline — updating the number is not enough. Two reviewer letters cite that experiment, and both conclusions now need a second look. RebuttalFlow refreshes every bound value and table together and flags the affected drafts for the author to revisit. *(See the [reproducible synthetic example](https://github.com/Zhoujun-Ye/RebuttalFlow/blob/main/examples/lightweight_workspace_demo/README.md#replay-a-changed-experiment).)*
-
 | Pain point during a 7-day rebuttal | Plain coding agent chat | Coding agent + **RebuttalFlow** |
 | --- | --- | --- |
 | **Multi-day / multi-window sessions** | Re-paste reviews and re-explain progress every morning | **`rebuttal brief`** restores open issues, stances, deadlines & char budgets in one call |
@@ -80,7 +77,7 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 ### 5. Three-Pane Review Desk & Offline Advisor Pack (`rebuttal ui` · `share` · `feedback`)
 - **Local Review Desk (`rebuttal ui`)**: A zero-Node, loopback-only three-pane workspace showing reviews + frozen submission PDF links on the left, live-rendered replies with metric hover cards and character budget bars in the middle, and passage-level feedback (plus optional local CLI agent suggestions) on the right.
-- **Offline Advisor Pack (`rebuttal share`)**: Send your advisor [a single HTML file](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html). Both the pack and the local desk render inline and display math with bundled KaTeX, without a network connection. Your advisor can select an equation and comment on it; importing `advisor-comments.json` links the note back to the original TeX.
+- **Offline Advisor Pack (`rebuttal share`)**: Send your advisor a single HTML file. Both the pack and the local desk render inline and display math with bundled KaTeX, without a network connection. Your advisor can select an equation and comment on it; importing `advisor-comments.json` links the note back to the original TeX.
 
 ### 6. Blinded Red-Team & Multi-Round Discussion (`redteam` · `review add-followup` · `thread`)
 - **Blinded Critique (`rebuttal redteam prepare`)**: Builds a strict whitelist critique packet containing only the frozen PDF reference, original review, and rendered reply — stripping internal notes and chat history to fight model sycophancy.
@@ -89,19 +86,9 @@ Bind local experiment outputs (`.csv` or `.json`) as live `MetricCard`s and embe
 
 ---
 
-## Recorded Walkthrough
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Zhoujun-Ye/RebuttalFlow/main/docs/assets/review-walkthrough.gif" alt="Recorded workflow: restore a brief, triage evidence, sync a table, check a draft and import advisor feedback" width="92%">
-  <br>
-  <sub>End-to-end local run: restore brief → triage & bind CSV → sync rerun drift → check & compress → import advisor feedback</sub>
-</p>
-
----
-
 ## Draft Your First Response
 
-To register a frozen submission, add `--pdf submission.pdf` to the [initialization command](#quickstart). No reviews handy? [Open the advisor demo](https://zhoujun-ye.github.io/RebuttalFlow/review-demo.html) or [run the synthetic walkthrough](https://github.com/Zhoujun-Ye/RebuttalFlow/tree/main/examples/lightweight_workspace_demo).
+To register a frozen submission, add `--pdf submission.pdf` to the [initialization command](#quickstart).
 
 Then reopen your coding agent in that directory and paste:
 
