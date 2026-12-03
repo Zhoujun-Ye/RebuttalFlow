@@ -3,6 +3,7 @@
 The bilingual homepage introduces the Python package with a downloadable feature diagram and local quickstart commands.
 The Noise2Same case uses published results and illustrative replies, not author data.
 The site is static: it neither accepts a private workspace nor posts to OpenReview.
+The review desk and its assets ship with the Python package, not the website.
 Run `rebuttal ui` locally to work with your own paper.
 
 From this directory:

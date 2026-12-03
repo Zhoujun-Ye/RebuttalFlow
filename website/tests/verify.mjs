@@ -1,7 +1,7 @@
 // Run after npm run build. Set BROWSER_CHANNEL=chrome to use installed Chrome.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, mkdir } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -164,6 +164,11 @@ async function directCase(ctx) {
   await withTimeout(p.close(), 5_000, "Direct-link page close");
 }
 try {
+  const inspectorAssets = await readdir(join(root, "inspector")).catch(error => {
+    if (error.code !== "ENOENT") throw error;
+    return [];
+  });
+  assert.deepEqual(inspectorAssets, [], "The local inspector must not ship with the public site");
   await withTimeout(new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
