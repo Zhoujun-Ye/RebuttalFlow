@@ -189,6 +189,9 @@ def test_architecture_doc_matches_package_layout():
         documented.add(relative)
         actual = ROOT / relative
         assert actual.exists(), f"Documented path does not exist: {relative}"
+        assert actual.resolve().is_relative_to(ROOT.resolve()), (
+            f"Package path points outside the package: {relative}"
+        )
         assert actual.is_dir() == name.endswith("/"), f"Wrong node type: {relative}"
 
     required = {

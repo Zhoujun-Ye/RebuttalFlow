@@ -11,11 +11,11 @@
 
 `brief --reviewer R1` 由同一投影生成当前评审与公共回复的简报，保留相应的问题、指标、参考文献和开放反馈，供下一次 Agent 会话接续。
 
-历史实验调度、论文编译和 Publisher 不在当前依赖图内。详见 [v0.3](../design/lightweight-agent-exoskeleton-v0.3.md)。
+历史实验调度、论文编译和 Publisher 不在当前依赖图内。详见 [v0.3](../design/lightweight-agent-exoskeleton-v0.3.md)；早期设计图保留[可编辑原稿](../assets/rebuttalflow-architecture.excalidraw)。
 
 ## 4. Python 工程目录结构规范
 
-`website/` 保持独立：展示站使用公开数据与包导出的静态材料，Python 核心不反向导入网站代码。下述目录树与实际包由架构测试核对，省略 `__init__.py`。
+`website/` 是独立的静态展示站。审阅台资源随 Python 包放在 `cli/inspector_assets/`，只由本机服务提供，不进入网站构建。下述目录树与实际包由架构测试核对，省略 `__init__.py`。
 
 ```text
 RebuttalFlow/
