@@ -278,10 +278,16 @@ def save(
     issues: list[str] | None,
     spans: list[LockedSpan] | None,
     expected_version: int | None = None,
+    *,
+    expected_revision: int | None = None,
 ) -> ResponseDraft:
     cfg = p.config()
 
     def update(s: Projection) -> Changes:
+        # An author edit also acknowledges follow-ups, which can change without
+        # incrementing the draft version. Check the entire review under the lock.
+        if expected_revision is not None and s.event_count != expected_revision:
+            raise ValueError("Workspace changed. Refresh and compare before saving.")
         if target != "common" and (
             not s.review or not any(r.reviewer_id == target for r in s.review.reviewers)
         ):

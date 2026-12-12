@@ -1,6 +1,7 @@
 """Trusted local browser companion. No arbitrary file, command, approval or publish API."""
 
 import json
+from collections import Counter
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,14 +14,17 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 from pydantic_core import to_jsonable_python
 
+from rebuttalflow.cli.onboarding import FIRST_PROMPT
+from rebuttalflow.controller.battle_map import coverage_rows
 from rebuttalflow.controller.metrics import save
-from rebuttalflow.controller.project import Project, StateError
+from rebuttalflow.controller.project import Project, Projection, StateError
 from rebuttalflow.models.workspace import scale_spec
 from rebuttalflow.orchestrator.blind import suggest
 from rebuttalflow.orchestrator.native import WorkspaceTools
-from rebuttalflow.outer_loop.drafting.render import render
+from rebuttalflow.outer_loop.drafting.render import TOKEN, render, rendered_diff
 from rebuttalflow.outer_loop.drafting.share_html import metric_preview, preview
 from rebuttalflow.outer_loop.linters import check
+from rebuttalflow.outer_loop.linters.squeezer import missing_locked_spans
 
 ASSETS = {
     "": ("index.html", "text/html; charset=utf-8"),
@@ -36,6 +40,65 @@ class Selection(BaseModel, extra="forbid"):
     target: str
     selected_text: str = Field(min_length=1, max_length=32000)
     instruction: str = Field(min_length=1, max_length=4000)
+
+
+class AuthorEdit(BaseModel, extra="forbid", strict=True):
+    target: str
+    template: str
+    revision: int
+    issue_ids: list[str] | None = None
+    reviewed: bool = False
+
+
+def _edit(
+    p: Project, state: Projection, edit: AuthorEdit, *, commit: bool
+) -> dict[str, Any]:
+    if state.event_count != edit.revision:
+        raise ValueError("Workspace changed. Refresh and compare before saving.")
+    target, text = edit.target, edit.template
+    draft = state.drafts.get(target)
+    if target != "common" and not (
+        state.review and any(r.reviewer_id == target for r in state.review.reviewers)
+    ):
+        raise ValueError("Unknown draft target")
+    rendered, _, chars = render(text, state.metrics)
+    if not rendered.strip():
+        raise ValueError("Enter a response before saving.")
+    if TOKEN.search(rendered):
+        raise ValueError(
+            "Found an unresolved metric binding. Check the metric ID and field."
+        )
+    if draft:
+        if missing_locked_spans(draft, text, rendered, state.metrics):
+            raise ValueError("Keep the locked facts in your response.")
+
+        def tokens(template: str) -> Counter[str]:
+            return Counter(m[0] for m in TOKEN.finditer(template))
+
+        if tokens(draft.template_text) - tokens(text):
+            raise ValueError("Keep all bound metric and table placeholders.")
+    pending = any(
+        note.reviewer_id == target
+        and (not draft or note.note_id not in draft.reviewed_followups)
+        for note in state.followups.values()
+    )
+    if commit:
+        if (pending or (draft and draft.stale_reasons)) and not edit.reviewed:
+            raise ValueError("Review changed evidence and follow-ups before saving.")
+        saved = save(
+            p,
+            render,
+            target,
+            text,
+            edit.issue_ids,
+            None,
+            expected_revision=edit.revision,
+        )
+        return {"version": saved.version}
+    return {
+        "chars": chars,
+        "diff": rendered_diff(draft.rendered_text if draft else "", rendered),
+    }
 
 
 class Inspector(ThreadingHTTPServer):
@@ -118,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
                             "common": cfg.common_char_limit,
                         },
                         "state": state,
+                        "coverage": coverage_rows(state),
+                        "first_prompt": FIRST_PROMPT,
                         "scores": {
                             r.reviewer_id: [
                                 scale_spec(scales.rating_scale).display(
@@ -217,10 +282,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         if not self.allowed(True):
             return
-        if self.path not in {"/api/queue", "/api/suggest", "/api/accept"}:
+        agent_routes = {"/api/suggest", "/api/accept"}
+        if self.path not in {
+            "/api/queue",
+            "/api/preview",
+            "/api/save",
+            "/api/diff",
+            *agent_routes,
+        }:
             self.reply(404, {"error": "Unknown resource"})
             return
-        if self.path != "/api/queue" and not self.host.bridge:
+        if self.path in agent_routes and not self.host.bridge:
             self.reply(403, {"error": "Agent bridge disabled"})
             return
         if self.headers.get_content_type() != "application/json" or self.headers.get(
@@ -234,27 +306,51 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid request size")
             body = json.loads(self.rfile.read(length))
             p = self.host.project
-            if self.path == "/api/accept":
+            if self.path in {"/api/preview", "/api/save"}:
+                self.reply(
+                    200,
+                    _edit(
+                        p,
+                        p.read(),
+                        AuthorEdit.model_validate(body),
+                        commit=self.path == "/api/save",
+                    ),
+                )
+            elif self.path == "/api/diff":
+                history = p.draft_history(body["target"])
+                last = history[-1]
+                previous = history[-2] if len(history) > 1 else None
+                self.reply(
+                    200,
+                    {
+                        "before": previous.version if previous else 0,
+                        "after": last.version,
+                        "diff": rendered_diff(
+                            previous.rendered_text if previous else "",
+                            last.rendered_text,
+                        ),
+                    },
+                )
+            elif self.path == "/api/accept":
                 job = self.host.jobs.get(body["job_id"])
                 if not job or not job[2].done():
                     raise ValueError("Suggestion not ready")
                 selection, version, future = job
-                d = p.read().drafts[selection.target]
+                state = p.read()
+                d = state.drafts[selection.target]
                 if d.version != version:
                     raise ValueError("Draft changed")
                 edit = d.template_text.replace(
                     selection.selected_text, future.result(), 1
                 )
-                t = WorkspaceTools(p)
-                report = t.check_preflight(d.target, edit)
-                if report["missing_locked_spans"]:
-                    raise ValueError("Replacement removes a locked fact")
-                if any(
-                    token not in d.rendered_text
-                    for token in report["unresolved_bindings"]
-                ):
-                    raise ValueError("Replacement adds an unresolved metric binding")
-                save(p, render, d.target, edit, None, None, expected_version=version)
+                _edit(
+                    p,
+                    state,
+                    AuthorEdit(
+                        target=d.target, template=edit, revision=state.event_count
+                    ),
+                    commit=True,
+                )
                 self.host.jobs.pop(body["job_id"], None)
                 self.reply(200, {"accepted": True})
             else:

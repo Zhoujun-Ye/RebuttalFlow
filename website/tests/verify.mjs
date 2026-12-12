@@ -59,7 +59,8 @@ async function projectPage(p, width, lang) {
   assert.equal(await project.locator("h1").innerText(), "RebuttalFlow");
   assert.equal(await p.locator("#playground").isVisible(), false);
   const figure = project.locator("#architecture img");
-  await figure.evaluate(img => img.decode());
+  await project.locator("#architecture").scrollIntoViewIfNeeded();
+  await withTimeout(figure.evaluate(img => img.decode()), 5_000, "Feature diagram");
   assert.ok(await figure.evaluate(img => img.naturalWidth >= 1600));
   assert.equal(await figure.locator("..").getAttribute("href"), await figure.getAttribute("src"));
   const sceneLink = project.locator("a[download$='.excalidraw']");
@@ -75,9 +76,13 @@ async function projectPage(p, width, lang) {
     }
   }
   assert.equal(await project.locator("#example").count(), 0);
-  assert.doesNotMatch(await project.innerText(), /82\.3%|Noise2Same|\bC[123]\b|BSD68|SIDD|22\.26|27\.95/);
+  const desk = project.locator(".desk-shot img");
+  await desk.evaluate(img => img.decode());
+  assert.match(await desk.evaluate(img => img.currentSrc), width < 600 ? /review-reply.png/ : /review-desk.png/);
+  assert.match(await project.locator(".desk-shot").innerText(), /78.4%.*70.0%/);
+  assert.match(await p.locator('meta[property="og:image"]').getAttribute("content"), /RebuttalFlow\/review-desk.png/);
   assert.equal(await project.locator("#contributions .workflow-line").count(), 3);
-  const caseLink = p.locator('a[href="#evidence-audit"]');
+  const caseLink = project.locator('a[href="#evidence-audit"]');
   assert.equal(await caseLink.count(), 1);
   if (!(await caseLink.isVisible())) await p.locator(".menu").click();
   await caseLink.click();
@@ -98,7 +103,7 @@ async function evidenceCase(p, lang, width) {
   await p.evaluate(() => scrollTo(0, 0));
   const section = p.locator("#evidence-audit");
   assert.equal(await section.count(), 0);
-  assert.doesNotMatch(await p.locator("main").innerText(), /Noise2Same/);
+  assert.equal(await p.locator("#audit-heading").count(), 0);
   const navigation = p.locator('#navigation a[href="#evidence-audit"]');
   const menu = p.locator(".menu");
   if (await menu.isVisible()) {
@@ -210,9 +215,16 @@ try {
       await p.locator('.hero-resources a[href="#quickstart"]').click();
       await p.locator("#quickstart").waitFor();
       assert.equal(await p.locator("#quickstart [role=tab]").count(), 3);
+      assert.match(await p.locator("#quickstart > .command code").innerText(), /^uv tool install git\+https:\/\/github.com\/Zhoujun-Ye\/RebuttalFlow.git$/);
+      await p.locator("#quickstart select").selectOption("");
+      assert.doesNotMatch(await p.locator("#modes-panel code").innerText(), /--client/);
+      await p.locator("#quickstart select").selectOption("cursor");
       for (let m = 0; m < 3; m++) {
         await p.locator("#modes-tab-" + m).click();
         const cmd = p.locator("#modes-panel .command");
+        const text = await cmd.locator("code").textContent();
+        assert.match(text, [/reviews.md/, /openreview.net\/forum/, /init - /][m]);
+        assert.match(text, /--client cursor/);
         await cmd.locator("button").click();
         assert.equal(
           await p.evaluate(() => navigator.clipboard.readText()),

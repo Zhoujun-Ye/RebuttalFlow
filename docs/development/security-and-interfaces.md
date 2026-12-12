@@ -3,6 +3,8 @@
 CLI 主帮助十项，相关批注/盲测命令仍可直接调用；MCP stdio 精确十个工具，列表见 [CLI 指南](../cli-guide.md)。无 OpenReview 写权限或发布接口。
 
 - 仅配置的项目内 PDF 可从 /api/frozen-pdf 读取。HTTP 绑定 127.0.0.1；严格 Host、Origin、写入 Content-Type、体积限制及 CSP。未经显式 opt-in 不接受 Agent 提议操作。
+- 本机作者可通过同源 POST 预览 Markdown、对比最近两版、保存草稿，无需 Agent。保存前检查锁定内容、绑定和追问；Controller 在锁内核对事件序号，拒绝覆盖并发变更。预览和版本对比不写历史。复核勾选不是科学判定。
+- 新建的 `.rebuttal/` 与默认离线包目录 `rebuttal-share/` 各自包含忽略全部内容的 `.gitignore`，不改上级规则或迁移旧目录。已追踪文件、原始输入、客户端配置、显式导出路径和终稿不在保护范围内。
 - 默认划词产生结构化反馈；可选桥接只传片段和作者指令，在隔离目录运行本机 CLI。建议与接受不同步，接受时检查草稿版本和锁定事实。MCP 客户端可用 `get_context(kind="draft", id=...)` 读取版本，并把它作为 `save_draft` 的 `expected_version`。如果另一会话或指标同步已更新回复，重新读取草稿后再修改。只允许预定义操作，不提供任意文件或命令接口。
 - 导师 HTML 完全自包含，Markdown 不允许原始 HTML、外链资源。批注 ID 冲突拒绝写入；重复导入不撤销已处理状态。
 - Reviewer 盲测白名单：冻结 PDF 路径、本人的原话、common 与本人当前回复；AC 只拿所有原话与当前回复。CLI 模式仅在支持的 macOS 沙箱和独立鉴权可用时工作；默认只准备包。

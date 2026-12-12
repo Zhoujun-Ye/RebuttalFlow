@@ -89,6 +89,13 @@ def response_plan(state: Projection, reviewer: str) -> dict[str, Any]:
     return {
         "reviewer": reviewer,
         "issues": rows,
+        **(
+            {}
+            if rows
+            else {
+                "next": "No concerns recorded. Start triage from the original review with upsert_issues."
+            }
+        ),
         "followup_ids": [
             n.note_id for n in state.followups.values() if n.reviewer_id == reviewer
         ],

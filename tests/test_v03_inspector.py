@@ -42,6 +42,119 @@ def service(p, bridge=False):
             thread.join()
 
 
+def test_local_author_can_start_preview_and_compare_without_bridge(project):
+    p = project
+    with service(p) as http:
+        body = {
+            "target": "common",
+            "template": "First reply.",
+            "revision": p.read().event_count,
+        }
+        assert http("/api/save", body, origin="https://other.invalid")[0] == 403
+        assert http("/api/save", {**body, "target": "unknown"})[0] == 400
+        assert http("/api/save", {**body, "template": "  "})[0] == 400
+        assert (
+            http("/api/save", {**body, "template": "{{metric:M1.unknown}}"})[0] == 400
+        )
+        assert http("/api/save", body)[0] == 200
+        assert http("/api/save", body)[0] == 400
+        body.update(template="Updated reply.", revision=p.read().event_count)
+        log = p.workspace.log.read_bytes()
+        preview = json.loads(http("/api/preview", body)[2])
+        assert "-First reply." in preview["diff"] and preview["chars"] == 14
+        assert p.workspace.log.read_bytes() == log
+        assert http("/api/save", body)[0] == 200
+        diff = json.loads(http("/api/diff", {"target": "common"})[2])
+        assert "+Updated reply." in diff["diff"]
+        assert (diff["before"], diff["after"]) == (1, 2)
+
+
+def test_preview_and_history_match_cli_including_final_newline(project):
+    from typer.testing import CliRunner
+
+    from rebuttalflow.cli.main import app
+
+    tools = WorkspaceTools(project)
+    tools.save_draft("common", "Same claim.")
+    body = {
+        "target": "common",
+        "revision": project.read().event_count,
+        "template": "Same claim.\n",
+    }
+    with service(project) as http:
+        preview = json.loads(http("/api/preview", body)[2])
+        assert http("/api/save", body)[0] == 200
+        history = json.loads(http("/api/diff", {"target": "common"})[2])
+    cli = CliRunner().invoke(
+        app,
+        [
+            "--project-dir",
+            str(project.workspace.project_dir),
+            "state",
+            "draft-diff",
+            "common",
+            "--json",
+        ],
+    )
+    lines = json.loads(cli.stdout)["diff"].split("\n")[2:]
+    assert lines and preview["diff"] == history["diff"] == lines
+
+
+def test_author_edits_preserve_locked_facts_and_require_drift_review(project):
+    t = WorkspaceTools(project)
+    source = project.workspace.project_dir / "test.csv"
+    source.write_text("model,acc\nours,80\n")
+    t.bind_metric("M1", "test.csv", [])
+    text = "Matched: {{metric:M1.ours_acc}}."
+    t.save_draft("common", text, locked_spans=[{"id": "lock", "text": "Matched"}])
+    source.write_text("model,acc\nours,60\n")
+    t.sync_metrics()
+    with service(project) as http:
+        body = {
+            "target": "common",
+            "revision": project.read().event_count,
+            "template": text + " New result.",
+        }
+        assert http("/api/save", body)[0] == 400
+        body["reviewed"] = True
+        for invalid in ["Matched: 60.", text.replace("Matched", "Replaced")]:
+            assert http("/api/save", {**body, "template": invalid})[0] == 400
+        assert not t.check_preflight()["passed"]
+        assert http("/api/save", body)[0] == 200
+        assert t.check_preflight()["passed"]
+
+
+def test_new_followup_during_save_cannot_be_silently_acknowledged(
+    tmp_path, monkeypatch
+):
+    from rebuttalflow.cli import inspector
+    from rebuttalflow.outer_loop.ingestion.text import import_reviews
+
+    p = Project(tmp_path)
+    reviews = tmp_path / "reviews.md"
+    reviews.write_text("# R1\nWhich split?")
+    p.init(review=import_reviews(reviews))
+    original_save = inspector.save
+
+    def race(*args, **kwargs):
+        p.add_followup("R1", "What about short inputs?")
+        return original_save(*args, **kwargs)
+
+    monkeypatch.setattr(inspector, "save", race)
+    with service(p) as http:
+        body = {
+            "target": "R1",
+            "revision": p.read().event_count,
+            "template": "Long inputs.",
+        }
+        assert http("/api/save", body)[0] == 400
+        assert not p.read().drafts
+        monkeypatch.setattr(inspector, "save", original_save)
+        body["revision"] = p.read().event_count
+        assert http("/api/save", body)[0] == 400
+        assert http("/api/save", {**body, "reviewed": True})[0] == 200
+
+
 def test_bridge_replaces_only_a_unique_exact_math_passage(tmp_path, monkeypatch):
     p = Project(tmp_path)
     p.init(WorkspaceConfig(project_name="Math", default_agent="claude"))

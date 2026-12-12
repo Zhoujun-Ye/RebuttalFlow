@@ -153,9 +153,9 @@ def main() -> None:
         )
 
         run([*command, "share"])
-        assert "Package smoke response" in (root / "review-pack.html").read_text(
-            encoding="utf-8"
-        )
+        assert "Package smoke response" in (
+            root / "rebuttal-share/review-pack.html"
+        ).read_text(encoding="utf-8")
         run([*command, "export"])
         assert (root / "rebuttal-export/R1.md").read_text(encoding="utf-8") == REPLY
         print(

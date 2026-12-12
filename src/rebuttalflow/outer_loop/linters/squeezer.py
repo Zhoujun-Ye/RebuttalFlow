@@ -6,10 +6,9 @@ from rebuttalflow.models.response import ResponseDraft
 from rebuttalflow.outer_loop.drafting.render import TOKEN, render
 
 
-def squeeze(
-    d: ResponseDraft, candidate: str, metrics: dict[str, MetricCard], limit: int
-) -> dict[str, Any]:
-    text, _, n = render(candidate, metrics)
+def missing_locked_spans(
+    d: ResponseDraft, candidate: str, text: str, metrics: dict[str, MetricCard]
+) -> list[str]:
     missing = []
     for span in d.locked_spans:
         if span.text in candidate:
@@ -20,6 +19,14 @@ def squeeze(
             or value not in text
         ):
             missing.append(span.text)
+    return missing
+
+
+def squeeze(
+    d: ResponseDraft, candidate: str, metrics: dict[str, MetricCard], limit: int
+) -> dict[str, Any]:
+    text, _, n = render(candidate, metrics)
+    missing = missing_locked_spans(d, candidate, text, metrics)
     unresolved = list(dict.fromkeys(match[0] for match in TOKEN.finditer(text)))
     hints = [
         m[0]

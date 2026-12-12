@@ -1,128 +1,15 @@
 import { useState } from "react";
-import {
-  ArrowDown,
-  Compass,
-  FileSearch,
-  GitCompareArrows,
-  Layers,
-  Maximize2,
-  Scale,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { ArrowDown, Github, Maximize2, Terminal } from "lucide-react";
 import { useText } from "../../data/i18n";
+import { site } from "../../data/site";
 import { QuickstartCard } from "../QuickstartCard";
 import "../../styles/project.css";
 
-const figure = new URL(
-  "../../../../docs/assets/rebuttalflow-features.png",
-  import.meta.url,
-).href;
+const figure = new URL("../../../../docs/assets/rebuttalflow-features.png", import.meta.url).href;
 const editable = new URL(
   "../../../../docs/assets/rebuttalflow-features.excalidraw",
   import.meta.url,
 ).href;
-
-function CapabilityShowcase() {
-  const t = useText();
-  const items = [
-    {
-      tone: "lilac",
-      icon: Layers,
-      title: t("Cross-session memory", "跨会话零失忆简报"),
-      body: t(
-        "Restore unresolved concerns, reviewer stances, deadlines, char budgets, and drift alerts in one compact brief whenever you open a fresh Codex or Claude Code session.",
-        "新开 Codex 或 Claude Code 会话时，一键恢复未决问题、各审稿人口径、截止时间、剩余字符预算与漂移提醒，告别翻找旧聊天记录。",
-      ),
-      cmd: "rebuttal brief",
-    },
-    {
-      tone: "sky",
-      icon: Compass,
-      title: t("Citation recon & priority map", "缺失文献侦察与 ROI 地图"),
-      body: t(
-        "Extract named missing works with arXiv, Semantic Scholar, and GitHub repo probes (offline mode supported), and group overlapping reviewer asks so one experiment covers multiple letters.",
-        "自动提取评审点名的论文并查证 arXiv、Semantic Scholar 与开源代码仓（支持离线模式），按跨审稿人重叠度排序，用一组实验回应多位审稿人。",
-      ),
-      cmd: "rebuttal recon · map",
-    },
-    {
-      tone: "mint",
-      icon: GitCompareArrows,
-      title: t("Live CSV / JSON metrics", "实验活数字与表格绑定"),
-      body: t(
-        "Bind local CSV or JSON outputs once via template tokens. Late seeds and reruns update every linked table and value together while flagging reversals or large shifts.",
-        "通过模板占位符绑定本地 CSV / JSON 实验产出。补跑 Seed 或重跑后一键联动刷新所有关联表格与数字，结论反转时主动标红提醒。",
-      ),
-      cmd: "rebuttal metric sync",
-    },
-    {
-      tone: "peach",
-      icon: Scale,
-      title: t("Write full, compress safely", "先写全证据，再精准压字"),
-      body: t(
-        "Save the complete comparison first, then test shorter candidates against exact UTF-16 OpenReview limits, locked facts, LaTeX macro leaks, anonymity cues, and full coverage.",
-        "先保存含对照与例外的完整稿，再按精确 UTF-16 OpenReview 限额核验短稿候选，确保锁定事实不丢、无 LaTeX 宏残留且不泄露匿名信息。",
-      ),
-      cmd: "rebuttal check",
-    },
-    {
-      tone: "straw",
-      icon: FileSearch,
-      title: t("Three-pane desk & advisor HTML", "三栏审阅台与离线导师页"),
-      body: t(
-        "Read reviews, frozen PDF anchors, live metrics, and drafts side by side locally. Export a single offline HTML file for advisor passage comments and import the JSON back to your agent.",
-        "本机三栏对照审稿原话、冻结 PDF、活数据与回复；一键导出零外链单文件 HTML 给导师划词批注，导回 JSON 后交给 Agent 精准修改。",
-      ),
-      cmd: "rebuttal ui · share",
-    },
-    {
-      tone: "sage",
-      icon: ShieldCheck,
-      title: t("Blinded critique & follow-ups", "隔离红队盲测与多轮追问"),
-      body: t(
-        "Build a clean reviewer or AC critique packet with zero internal notes to counter sycophancy, append round-two discussion questions in place, and export local Markdown or TeX.",
-        "按白名单生成不含内部笔记的审稿人/AC 盲测包；进入二轮讨论时无痛追加追问；最终仅本地导出 Markdown 或 TeX，由作者亲自提交。",
-      ),
-      cmd: "redteam · review",
-    },
-  ];
-  return (
-    <section className="capability-section" id="capabilities">
-      <div className="capability-head">
-        <span className="band-kicker">
-          {t("Built for coding agents", "专为 Coding Agent 打造")}
-        </span>
-        <h2>
-          {t(
-            "Six tools that remove rebuttal friction",
-            "六项核心能力，打通 7 天 Rebuttal 断点",
-          )}
-        </h2>
-        <p>
-          {t(
-            "Keep your own editor, cluster scripts, and coding agent. RebuttalFlow sits quietly in .rebuttal/ as a local workspace and 10-tool MCP server.",
-            "继续用你习惯的编辑器、集群脚本和 Coding Agent。RebuttalFlow 以本地 .rebuttal/ 目录与 10 个 MCP 工具静默协同，零锁定、零内置模型密钥。",
-          )}
-        </p>
-      </div>
-      <div className="capability-grid">
-        {items.map(({ tone, icon: Icon, title, body, cmd }) => (
-          <article className={"cap-card cap-" + tone} key={cmd}>
-            <div className="cap-top">
-              <span className="cap-icon" aria-hidden="true">
-                <Icon size={18} />
-              </span>
-              <code>{cmd}</code>
-            </div>
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function ProjectPage() {
   const t = useText();
@@ -130,166 +17,82 @@ export function ProjectPage() {
   return (
     <div className="project-page">
       <section className="desk-hero" id="overview">
-        <div className="desk-edition">
-          <span>{t("Local-first workspace · v0.3", "本地优先工作区 · v0.3")}</span>
-          <span>{t("Claude Code · Codex · Cursor", "Claude Code · Codex · Cursor")}</span>
-        </div>
         <h1>RebuttalFlow</h1>
         <p className="desk-lead">
           {t(
-            "Turn reviewer questions into replies backed by your results.",
-            "用你的实验结果，逐条回答审稿问题。",
+            "Your experiments changed. Did your rebuttal?",
+            "实验结果变了，你的审稿回复改对了吗？",
           )}
         </p>
         <p className="desk-sub">
           {t(
-            "A local review desk and MCP workspace for authors, Codex, and Claude Code. Keep cross-session memory, live experiment tables, counterexamples, and OpenReview limits in sync.",
-            "给作者、Codex 与 Claude Code 共用的本机审阅台与 MCP 工作区。让跨会话记忆、实验活表格、反例边界与 OpenReview 字符上限始终同步。",
+            "Sync results across OpenReview replies, see what changed and recheck your claims before submitting. Work locally, with or without a coding agent.",
+            "同步多封回复里的实验结果，逐处查看变化，在提交前复核结论。可独立在本机使用，也可搭配编程 Agent。",
           )}
         </p>
         <div className="hero-resources">
           <a className="desk-action" href="#quickstart">
             <Terminal size={16} />
-            {t("Local quickstart", "本机快速开始")}
+            {t("Quickstart", "快速开始")}
+          </a>
+          <a className="desk-secondary" href={site.repository}>
+            <Github size={16} />
+            GitHub
           </a>
         </div>
-        <ul className="hero-facts" aria-label={t("Workspace highlights", "工作区特性")}>
-          <li>{t("10 MCP tools + CLI", "10 个 MCP 工具 + CLI")}</li>
-          <li>{t("Frozen PDF read-only", "冻结 PDF 只读参考")}</li>
-          <li>{t("Offline HTML advisor review", "离线单文件导师批注")}</li>
-          <li>{t("Local export only", "仅本地导出，作者亲自提交")}</li>
-        </ul>
       </section>
-
-      <figure id="architecture" className="feature-plate">
-        <div
-          className="plate-selector"
-          role="group"
-          aria-label={t("Figure detail", "功能图局部")}
-        >
-          {[
-            t("01 Review", "01 评审"),
-            t("02 Evidence", "02 证据"),
-            t("03 Reply", "03 回复"),
-            t("04 Handoff", "04 交付"),
-          ].map((name, i) => (
-            <button
-              key={i}
-              aria-pressed={detail === i}
-              onClick={() => setDetail(i)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="plate-frame">
-          <a
-            className={"plate-view detail-" + detail}
-            href={figure}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t("Open the full feature diagram", "打开完整功能图")}
-          >
+      <figure className="desk-shot">
+        <figcaption>
+          {t(
+            "Synthetic rerun: 78.4% to 70.0%, below the 72.6% baseline. After sync, R1 and R3 both need review.",
+            "合成示例：补跑后准确率从 78.4% 降至 70.0%，低于 72.6% 的基线。同步后，R1 和 R3 都需复核。",
+          )}
+        </figcaption>
+        <a href={import.meta.env.BASE_URL + "review-desk.png"} target="_blank" rel="noreferrer">
+          <picture>
+            <source
+              media="(max-width: 599px)"
+              srcSet={import.meta.env.BASE_URL + "review-reply.png"}
+            />
             <img
-              src={figure}
-              width="2640"
-              height="1624"
-              fetchPriority="high"
+              src={import.meta.env.BASE_URL + "review-desk.png"}
+              width="1280"
+              height="820"
               alt={t(
-                "Review questions feed evidence-linked replies. When a CSV changes, both replies update; the author reviews, compresses and exports.",
-                "审稿问题关联实验表；同一结果同时刷新两封回复，作者复核、压缩并导出。",
+                "Response desk showing the changed retrieval result and review warning",
+                "审阅台中的检索结果变化与复核提示",
               )}
             />
-            <svg
-              className="plate-crop"
-              aria-hidden="true"
-              viewBox={
-                [
-                  "5 105 365 429",
-                  "386 105 514 429",
-                  "916 105 399 429",
-                  "0 0 374 445",
-                ][detail]
-              }
-            >
-              {detail < 3 ? (
-                <image href={figure} width="1320" height="812" />
-              ) : (
-                <>
-                  <rect width="374" height="445" fill="#fbf7e9" />
-                  {[
-                    [18, 609, 282, 92, 0],
-                    [306, 609, 280, 92, 97],
-                    [592, 609, 280, 92, 194],
-                    [934, 553, 370, 148, 293],
-                  ].map(([x, y, w, h, top], i) => (
-                    <g key={x}>
-                      <svg
-                        x="4"
-                        y={top}
-                        width={w}
-                        height={h}
-                        viewBox={`${x} ${y} ${w} ${h}`}
-                      >
-                        <image href={figure} width="1320" height="812" />
-                        {i < 2 && (
-                          <rect
-                            x={i === 0 ? 271 : 556}
-                            y="637"
-                            width="34"
-                            height="18"
-                            fill="#fbf7e9"
-                          />
-                        )}
-                      </svg>
-                      {i < 3 && (
-                        <path d={`M12 ${top + h + 2}h350`} stroke="#ded6bd" />
-                      )}
-                    </g>
-                  ))}
-                </>
-              )}
-            </svg>
-          </a>
-        </div>
-        <figcaption>
-          <span>
-            <b>FIG. 01</b> {t("The rebuttal workspace", "审稿回复工作区")}
-          </span>
-          <a href={editable} download="rebuttalflow-features.excalidraw">
-            <Maximize2 size={13} />
-            {t("Editable figure", "可编辑源图")}
-          </a>
-        </figcaption>
+          </picture>
+        </a>
       </figure>
 
-      <CapabilityShowcase />
-
+      <QuickstartCard />
       <section className="workflow-index" id="contributions">
-        <span className="band-kicker">{t("End-to-end flow", "端到端闭环")}</span>
-        <h2>{t("What the workspace preserves", "从审稿问题到可核验的回复")}</h2>
+        <span className="band-kicker">{t("Author workflow", "作者工作流")}</span>
+        <h2>{t("From the first review to the last rerun", "从收到评审到最后一次补跑")}</h2>
         {[
           [
             "01",
-            t("Continuity and triage", "跨会话记忆与问题分流"),
+            t("Find shared questions", "找到共性问题"),
             t(
-              "A brief restores unresolved questions and deadlines. The priority map groups shared concerns; citation recon finds candidate papers for the author to verify.",
-              "简报恢复未决问题与截止时间；优先级地图合并跨评审的共性问题，文献侦察找出候选来源，由作者核实。",
+              "Group related questions from different reviewers. Check the original quotes and decide which comparisons would answer both.",
+              "把不同审稿人的相关问题放在一起，对照原话，判断哪些问题可以用同一组实验来回答。",
             ),
-            "review plan",
+            "review plan R1",
           ],
           [
             "02",
-            t("Evidence and length control", "实验证据与限额写作"),
+            t("Recheck the claim", "复核结论"),
             t(
-              "CSV bindings update tables and values across drafts. Save the full comparison first; check locked facts, anonymity and the posting limit before adopting a shorter version.",
-              "同一 CSV 驱动多封稿件中的数字和表格。先写全对照、结果与边界，再检查短稿是否保住事实、满足匿名和本条消息的限额。",
+              "After a rerun, sync bound CSV or JSON values. Compare versions and revise any conclusion that no longer fits the evidence.",
+              "补跑后同步绑定的 CSV 或 JSON，对比两个版本，修正不再符合证据的结论。",
             ),
-            "review compress-check",
+            "metric sync",
           ],
           [
             "03",
-            t("Advisor review and independent critique", "导师批注与独立复读"),
+            t("Get a second reading", "请合作者复核"),
             t(
               "Bring passage-level comments back from an offline HTML file, or prepare a blind critique without internal notes. Only the author submits the local Markdown or TeX export.",
               "三栏审阅台对照原话与草稿；离线 HTML 的划词批注可导回。隔离红队不读取内部笔记。Markdown 或 TeX 仅本地导出，由作者提交。",
@@ -308,7 +111,98 @@ export function ProjectPage() {
         ))}
       </section>
 
-      <QuickstartCard />
+      <section className="case-intro" id="capabilities">
+        <h2>{t("Does the result hold on every dataset?", "所有数据集上的结果都支持这句话吗？")}</h2>
+        <p>
+          {t(
+            "A public paper, two reviewer questions and one counterexample. Compare an illustrative draft with the published results. This is an evidence exercise, not an automatic verdict.",
+            "一篇公开论文，两条评审意见，一个反例。对照论文表格复核示例草稿。这是证据核对练习，不是工具自动给出的科学结论。",
+          )}
+        </p>
+        <a href="#evidence-audit">
+          {t("Read the Noise2Same case study", "查看 Noise2Same 公开案例")}
+        </a>
+      </section>
+      <figure id="architecture" className="feature-plate">
+        <div className="plate-selector" role="group" aria-label={t("Figure detail", "功能图局部")}>
+          {[
+            t("01 Review", "01 评审"),
+            t("02 Evidence", "02 证据"),
+            t("03 Reply", "03 回复"),
+            t("04 Handoff", "04 交付"),
+          ].map((name, i) => (
+            <button key={i} aria-pressed={detail === i} onClick={() => setDetail(i)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="plate-frame">
+          <a
+            className={"plate-view detail-" + detail}
+            href={figure}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t("Open the full feature diagram", "打开完整功能图")}
+          >
+            <img
+              src={figure}
+              width="2640"
+              height="1624"
+              fetchPriority="low"
+              alt={t(
+                "Review questions feed evidence-linked replies. When a CSV changes, both replies update; the author reviews, compresses and exports.",
+                "审稿问题关联实验表；同一结果同时刷新两封回复，作者复核、压缩并导出。",
+              )}
+            />
+            <svg
+              className="plate-crop"
+              aria-hidden="true"
+              viewBox={
+                ["5 105 365 429", "386 105 514 429", "916 105 399 429", "0 0 374 445"][detail]
+              }
+            >
+              {detail < 3 ? (
+                <image href={figure} width="1320" height="812" />
+              ) : (
+                <>
+                  <rect width="374" height="445" fill="#fbf7e9" />
+                  {[
+                    [18, 609, 282, 92, 0],
+                    [306, 609, 280, 92, 97],
+                    [592, 609, 280, 92, 194],
+                    [934, 553, 370, 148, 293],
+                  ].map(([x, y, w, h, top], i) => (
+                    <g key={x}>
+                      <svg x="4" y={top} width={w} height={h} viewBox={`${x} ${y} ${w} ${h}`}>
+                        <image href={figure} width="1320" height="812" />
+                        {i < 2 && (
+                          <rect
+                            x={i === 0 ? 271 : 556}
+                            y="637"
+                            width="34"
+                            height="18"
+                            fill="#fbf7e9"
+                          />
+                        )}
+                      </svg>
+                      {i < 3 && <path d={`M12 ${top + h + 2}h350`} stroke="#ded6bd" />}
+                    </g>
+                  ))}
+                </>
+              )}
+            </svg>
+          </a>
+        </div>
+        <figcaption>
+          <span>
+            <b>FIG. 02</b> {t("The rebuttal workspace", "审稿回复工作区")}
+          </span>
+          <a href={editable} download="rebuttalflow-features.excalidraw">
+            <Maximize2 size={13} />
+            {t("Editable figure", "可编辑源图")}
+          </a>
+        </figcaption>
+      </figure>
 
       <a className="to-overview" href="#overview">
         <ArrowDown size={14} />

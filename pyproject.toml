@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rebuttalflow"
 version = "0.3.1"
-description = "Lightweight, local-first rebuttal workspace & MCP for Claude Code, Codex & Cursor — cross-session memory, live experiment metrics, citation recon, OpenReview preflight & offline advisor review."
+description = "Sync experiment results across OpenReview replies, review changes and check posting limits locally. Optional MCP for Claude Code, Codex and Cursor."
+keywords = ["rebuttal", "openreview", "peer-review", "academic-writing", "research-tools", "mcp-server"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

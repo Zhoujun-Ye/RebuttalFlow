@@ -27,7 +27,9 @@ export function App() {
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
     document.title = casePage
       ? "Noise2Same | RebuttalFlow"
-      : "RebuttalFlow";
+      : lang === "en"
+        ? "RebuttalFlow | Evidence-linked OpenReview responses"
+        : "RebuttalFlow | 与实验结果同步的审稿回复";
   }, [casePage, lang]);
   return (
     <LanguageContext.Provider value={lang}>
