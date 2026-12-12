@@ -124,7 +124,6 @@ nav,
 .brand,
 .repo,
 .section-title,
-.term-title,
 .command,
 .footer-top,
 .footer-meta {
@@ -149,17 +148,11 @@ nav,
   gap: 9px;
 }
 .wordmark > code {
-  background: var(--pass-bg);
-  border: 1px solid var(--pass-border);
+  border: 1px solid var(--border-subtle);
   border-radius: 4px;
-  padding: 3px 9px;
-  color: #065f46;
   font: 12px var(--mono);
-}
-.wordmark > code {
   color: var(--text-secondary);
   background: var(--bg-subtle);
-  border-color: var(--border-subtle);
   padding: 3px 5px;
 }
 nav {
@@ -178,23 +171,11 @@ nav a[aria-current="page"] {
 .head-actions {
   gap: 16px;
 }
-summary {
-  text-align: left;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-block: 7px;
-}
-summary {
-  cursor: pointer;
-}
 .repo {
   gap: 6px;
 }
 .menu {
   display: none;
-}
-.section-title h2 {
-  font-family: var(--figure-type);
 }
 h1 {
   width: fit-content;
@@ -219,18 +200,6 @@ h1 {
 option {
   background: var(--bg-surface);
 }
-[data-phase="review"] {
-  --phase-paper: var(--paper-blue);
-  --phase-edge: #84acbf;
-}
-[data-phase="evidence"] {
-  --phase-paper: var(--paper-mint);
-  --phase-edge: #8ab298;
-}
-[data-phase="reply"] {
-  --phase-paper: var(--paper-peach);
-  --phase-edge: #c89a7d;
-}
 .quick-window,
 .command {
   --term-fg: #e2e8f0;
@@ -248,28 +217,20 @@ option {
   color: var(--accent-hover);
   width: 20px;
 }
-.section-title h2 {
-  font-size: 25px;
-}
 .quick-window {
-  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
-  padding: 20px;
   box-shadow: var(--elevation);
+  background: var(--terminal);
+  color: var(--term-fg);
+  margin: 12px 0;
+  overflow: hidden;
 }
 .quick-window p {
   font-size: 14px;
 }
-.quick-window {
-  background: var(--terminal);
-  color: var(--term-fg);
-  padding: 0;
-  overflow: hidden;
-}
 .quick-window p,
-.quick-window .tabs button,
-.quick-window .term-title code {
+.quick-window .tabs button {
   color: var(--term-muted);
 }
 .quick-window .tabs button[aria-selected="true"] {
@@ -279,28 +240,6 @@ option {
 .quick-window :focus-visible,
 .command :focus-visible {
   outline-color: #93c5fd;
-}
-.term-title {
-  gap: 5px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--term-border);
-}
-.term-title i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff5f56;
-  opacity: 0.75;
-}
-.term-title i:nth-child(2) {
-  background: #ffbd2e;
-}
-.term-title i:nth-child(3) {
-  background: #27c93f;
-}
-.term-title code {
-  margin-left: 8px;
-  color: var(--text-secondary);
 }
 .tabs {
   display: flex;

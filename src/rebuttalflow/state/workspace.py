@@ -35,7 +35,7 @@ class Workspace:
             self.root / "config.yaml",
             yaml.safe_dump(config.model_dump(mode="json"), sort_keys=False),
         )
-        atomic_write(self.root / ".gitignore", "state/.lock\n*.tmp\n")
+        atomic_write(self.root / ".gitignore", "*\n")
 
     def config(self) -> WorkspaceConfig:
         path = self.root / "config.yaml"

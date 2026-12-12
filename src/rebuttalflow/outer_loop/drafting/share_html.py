@@ -80,18 +80,19 @@ def metric_preview(
             quote=True,
         )
         marker = prefix + str(len(replacements)) + "X"
+        source = "" if shared else f' data-metric="{escape(key, quote=True)}"'
         if shared:
             title = "Bound result: " + escape(key)
         if m["table"]:
             html = preview(output).replace(
-                "<table>", f'<table class="live-table" title="{title}">', 1
+                "<table>", f'<table class="live-table" title="{title}"{source}>', 1
             )
             replacements.append(("<p>" + marker + "</p>", html))
             return "\n\n" + marker + "\n\n"
         replacements.append(
             (
                 marker,
-                f'<mark class="live-number" title="{title}">{escape(output)}</mark>',
+                f'<mark class="live-number" title="{title}"{source}>{escape(output)}</mark>',
             )
         )
         return marker

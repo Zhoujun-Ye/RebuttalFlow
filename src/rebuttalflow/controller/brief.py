@@ -145,8 +145,29 @@ def brief(
         and (targets is None or f.target in targets)
     ]
     due = f"{c.deadline} ({_countdown(c.deadline)})" if c.deadline else "-"
+    progress = (
+        f"ready:{sum(i.status == 'ready' for i in issues)}/{len(issues)}"
+        if issues
+        else f"reviews:{len(reviewer_rows)} concerns:0"
+    )
+    untriaged = [
+        r.reviewer_id
+        for r in reviewers
+        if (not reviewer or r.reviewer_id == reviewer)
+        and not any(i.reviewer_id == r.reviewer_id for i in issues)
+    ]
+    next_steps = (
+        (["review drift"] if stale else [])
+        + (["address feedback"] if comments or threats else [])
+        + (
+            ["triage " + ", ".join(untriaged) + " with upsert_issues"]
+            if untriaged
+            else []
+        )
+        + [i.id for i in pending[:3]]
+    )
     summaries = {
-        "Project": f"{c.venue} due:{due} ready:{sum(i.status == 'ready' for i in issues)}/{len(issues)} PDF:{c.frozen_pdf_path or '-'}",
+        "Project": f"{c.venue} due:{due} {progress} PDF:{c.frozen_pdf_path or '-'}",
         "Reviewers": "; ".join(overview) or "-",
         "Open": "; ".join(
             f"{i.id} {i.roi_score:g} {i.action_type} {i.overlap_group or '-'}"
@@ -165,13 +186,9 @@ def brief(
         "Recon": f"{sum(r.fetch_status == 'fetched' for r in refs.values())}/{len(refs)} fetched; compare: "
         + ",".join(r.ref_id for r in refs.values() if not r.differentiation_note),
         "Feedback": f"{len(comments)} open {comments[0].instruction[:20] if comments else ''}; dealbreakers:{','.join(threats) or '-'}; next: "
-        + ", ".join(
-            (
-                (["review drift"] if stale else [])
-                + (["address feedback"] if comments or threats else [])
-                + [i.id for i in pending[:3]]
-            )[:3]
-            or ["preflight"]
+        + (
+            ", ".join(next_steps[:3])
+            or ("preflight" if drafts else "save a first draft")
         ),
     }
     compact = {k: clip(v, SECTION_BYTES[k]) for k, v in summaries.items()}

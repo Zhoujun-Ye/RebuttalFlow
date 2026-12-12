@@ -1,3 +1,4 @@
+import difflib
 import re
 
 from rebuttalflow.models.metric import MetricCard
@@ -9,6 +10,21 @@ TOKEN = re.compile(
 
 def count_openreview_chars(text: str) -> int:
     return len(text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-16-le")) // 2
+
+
+def rendered_diff(
+    before: str, after: str, *, labels: tuple[str, str] | None = None
+) -> list[str]:
+    """Preserve final newlines; the desk supplies its own version heading."""
+    lines = list(
+        difflib.unified_diff(
+            before.split("\n") if before else [],
+            after.split("\n") if after else [],
+            *(labels or ("", "")),
+            lineterm="",
+        )
+    )
+    return lines if labels else lines[2:]
 
 
 def render(template: str, metrics: dict[str, MetricCard]) -> tuple[str, list[str], int]:

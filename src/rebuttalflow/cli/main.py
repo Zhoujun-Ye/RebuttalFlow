@@ -1,4 +1,3 @@
-import difflib
 import json
 import os
 import sys
@@ -13,7 +12,7 @@ from typer._click.core import Context
 from typer.core import TyperGroup
 
 from rebuttalflow.cli.inspector import run as serve_ui
-from rebuttalflow.cli.onboarding import Client
+from rebuttalflow.cli.onboarding import FIRST_PROMPT, Client
 from rebuttalflow.cli.onboarding import setup as install
 from rebuttalflow.controller.metrics import binding_impact
 from rebuttalflow.controller.project import Project, StateError
@@ -27,7 +26,10 @@ from rebuttalflow.outer_loop.drafting.export import (
     export_replies,
     export_selected_replies,
 )
-from rebuttalflow.outer_loop.drafting.render import count_openreview_chars
+from rebuttalflow.outer_loop.drafting.render import (
+    count_openreview_chars,
+    rendered_diff,
+)
 from rebuttalflow.outer_loop.drafting.share_html import share as share_pack
 from rebuttalflow.outer_loop.ingestion.openreview import (
     fetch_reviews,
@@ -195,6 +197,18 @@ def init(
     )
     p.init(cfg, imported)
     typer.echo(str(p.workspace.root))
+    if imported:
+        ids = [r.reviewer_id for r in imported.reviewers]
+        typer.echo(
+            f"Imported {len(ids)} review{'s' if len(ids) != 1 else ''}: {', '.join(ids)}"
+        )
+        if not initial_invitation and char_limit is None:
+            typer.echo(
+                f"Reviewer budget: {cfg.char_limit} UTF-16 units (preset, not verified against the posting form)."
+            )
+    typer.echo(
+        "Git ignores new .rebuttal/ contents. Check original inputs, client config and exports before committing."
+    )
     if client:
         try:
             install(p.workspace.project_dir, client, True)
@@ -202,13 +216,23 @@ def init(
             raise ValueError(
                 f"Reviews imported. Client setup incomplete: {exc}. Run 'rebuttal setup {client}' for the snippet; do not reinitialize."
             ) from exc
+        typer.echo(f"{client} configured. Reopen this directory in your client.")
+        if imported:
+            typer.echo(f"\nFirst prompt:\n{FIRST_PROMPT}")
+    if imported:
+        typer.echo("\nLocal response desk: rebuttal ui (or uvx rebuttalflow ui)")
+    else:
         typer.echo(
-            f"{client} configured. Open this paper directory in your client and ask for the rebuttal brief."
+            "No reviews imported. For reviewer replies, initialize a new directory with a forum URL, review file or - for stdin."
         )
 
 
 review = typer.Typer(no_args_is_help=True)
-app.add_typer(review, name="review", help="Append immutable reviewer follow-ups.")
+app.add_typer(
+    review,
+    name="review",
+    help="Plan replies, check message limits and review follow-ups.",
+)
 
 
 @review.command("plan")
@@ -318,13 +342,7 @@ def draft_diff(
     old = before.rendered_text if before else ""
     new = after.rendered_text
     diff = "\n".join(
-        difflib.unified_diff(
-            old.split("\n") if old else [],
-            new.split("\n") if new else [],
-            fromfile=f"{target}@{start}",
-            tofile=f"{target}@{end}",
-            lineterm="",
-        )
+        rendered_diff(old, new, labels=(f"{target}@{start}", f"{target}@{end}"))
     )
     if json_output:
         emit(
@@ -570,7 +588,7 @@ def ui(ctx: typer.Context, port: int = 0, enable_agent_bridge: bool = False) -> 
 @app.command()
 def share(
     ctx: typer.Context,
-    out: Path = Path("review-pack.html"),
+    out: Path | None = None,
     target: Annotated[
         list[str] | None,
         typer.Option(
@@ -578,8 +596,27 @@ def share(
         ),
     ] = None,
 ) -> None:
-    """Export an offline advisor pack. See also: feedback, redteam."""
-    path = ctx.obj.workspace.project_dir / out
+    """Export an offline advisor pack to rebuttal-share/review-pack.html by default."""
+    root = ctx.obj.workspace.project_dir
+    if out is None:
+        ctx.obj.config()
+        folder = root / "rebuttal-share"
+        ignore = folder / ".gitignore"
+        if not folder.exists():
+            folder.mkdir(mode=0o700)
+            with ignore.open("x", encoding="utf-8") as f:
+                f.write("*\n")
+        elif (
+            ignore.resolve() != ignore
+            or not ignore.is_file()
+            or ignore.read_bytes() not in {b"*\n", b"*\r\n"}
+        ):
+            raise ValueError(
+                "Unprotected rebuttal-share directory. Choose a private file with --out."
+            )
+        path = folder / "review-pack.html"
+    else:
+        path = root / out
     share_pack(ctx.obj, path, targets=target)
     typer.echo(str(path))
 

@@ -10,25 +10,8 @@
 
 /* Editorial Hero */
 .desk-hero {
-  position: relative;
   text-align: center;
-  padding: 22px 24px 32px;
-  margin-top: 14px;
-  background:
-    linear-gradient(to right, rgba(48, 108, 92, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(to bottom, rgba(48, 108, 92, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
-    #f9fbf8;
-  border: 1px solid #d4dfd8;
-  border-radius: 12px;
-}
-.desk-edition {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid #c7d5cd;
-  padding-bottom: 10px;
-  color: #4f665d;
-  font: 600 12px/1.4 var(--mono);
+  padding: 34px 0 28px;
 }
 .band-kicker {
   display: inline-block;
@@ -45,9 +28,9 @@
     normal 72px/1.05 Georgia,
     "Noto Serif SC",
     serif;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: #163830;
-  margin: 26px auto 12px;
+  margin: 0 auto 12px;
 }
 .plate-selector,
 .plate-crop {
@@ -57,13 +40,10 @@
   font: 650 23px/1.35 var(--sans);
   color: #1d362f;
   margin: 0 auto 10px;
-  max-width: 40ch;
+  max-width: 52ch;
   text-wrap: balance;
 }
 .desk-sub,
-.desk-title p,
-.capability-head p,
-.cap-card p,
 .workflow-line p {
   color: #4c5f57;
   font-size: 15px;
@@ -78,7 +58,6 @@
 .hero-resources a,
 .feature-plate figcaption,
 .feature-plate figcaption a,
-.desk-title a,
 .to-overview {
   display: flex;
   align-items: center;
@@ -90,8 +69,7 @@
   gap: 12px 14px;
   margin-top: 22px;
 }
-.hero-resources a,
-.desk-title a {
+.hero-resources a {
   font-size: 14px;
   font-weight: 650;
 }
@@ -101,7 +79,9 @@
   padding: 10px 18px;
   border-radius: 7px;
   box-shadow: 0 2px 0 rgba(18, 56, 44, 0.22);
-  transition: background-color 0.16s, transform 0.16s;
+  transition:
+    background-color 0.16s,
+    transform 0.16s;
 }
 .desk-action:hover {
   background: #174637;
@@ -113,40 +93,62 @@
   border: 1px solid #b5c6bc;
   padding: 9px 16px;
   border-radius: 7px;
-  transition: border-color 0.16s, background-color 0.16s;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
 }
 .desk-secondary:hover {
   border-color: #225c4a;
   background: #f1f7f4;
   color: #174637;
 }
-.hero-facts {
-  list-style: none;
-  margin: 22px auto 0;
-  padding: 14px 0 0;
-  border-top: 1px dashed #c8d6ce;
+.desk-shot {
+  margin: 0;
+}
+.desk-shot figcaption {
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #743526;
+  background: #fff2ec;
+  border-left: 3px solid #bc5140;
+}
+.desk-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #d4ddda;
+}
+.input-row {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  font: 500 12.5px/1.4 var(--sans);
-  color: #465d54;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #64766e;
 }
-.hero-facts li {
-  position: relative;
-  padding-left: 12px;
+.input-row .tabs {
+  padding: 0;
 }
-.hero-facts li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.52em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #2f725c;
+.input-row select {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  color: #1e4237;
+  border-radius: 4px;
+  background: white;
 }
-
+.case-intro {
+  margin: 48px 0;
+}
+.case-intro a,
+#quickstart p a,
+#quickstart .audit-link {
+  color: #21594c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* Feature Plate */
 .feature-plate {
   margin: 26px 0 0;
@@ -155,7 +157,7 @@
 .plate-frame {
   background: #fff;
   border: 1px solid #cad6cf;
-  border-radius: 10px;
+  border-radius: 7px;
   padding: 12px;
   box-shadow: 0 4px 16px rgba(24, 52, 43, 0.05);
 }
@@ -193,100 +195,14 @@
     normal 32px/1.2 Georgia,
     "Noto Serif SC",
     var(--sans);
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   color: #173a31;
   margin: 4px 0 14px;
   text-wrap: balance;
 }
-.capability-section,
 .workflow-index,
 .project-page #quickstart {
   margin-top: 58px;
-}
-
-/* Six-Capability Bento Showcase */
-.capability-head {
-  max-width: 68ch;
-  margin-bottom: 24px;
-}
-.capability-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.cap-card {
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  border: 1px solid #d5e0d9;
-  border-top-width: 3px;
-  border-radius: 10px;
-  padding: 18px 18px 20px;
-}
-.cap-lilac {
-  border-top-color: #7c74b8;
-  --cap-tint: #f2f1fb;
-  --cap-ink: #49418a;
-}
-.cap-sky {
-  border-top-color: #4683a8;
-  --cap-tint: #eaf4fb;
-  --cap-ink: #245778;
-}
-.cap-mint {
-  border-top-color: #2f7e62;
-  --cap-tint: #e8f6ef;
-  --cap-ink: #1d5c46;
-}
-.cap-peach {
-  border-top-color: #c2784a;
-  --cap-tint: #fff2eb;
-  --cap-ink: #8a4b25;
-}
-.cap-straw {
-  border-top-color: #ab8f3e;
-  --cap-tint: #fbf6e5;
-  --cap-ink: #6e591c;
-}
-.cap-sage {
-  border-top-color: #537b6c;
-  --cap-tint: #eef5f2;
-  --cap-ink: #2e5245;
-}
-.cap-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.cap-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--cap-tint);
-  color: var(--cap-ink);
-  flex: none;
-}
-.cap-top code {
-  font: 600 11.5px/1.3 var(--mono);
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: #f5f8f6;
-  border: 1px solid #dce5df;
-  color: #35584b;
-}
-.cap-card h3 {
-  font: 680 16.5px/1.3 var(--sans);
-  color: #18362e;
-  margin: 0 0 8px;
-}
-.cap-card p {
-  font-size: 13.8px;
-  line-height: 1.58;
-  margin: 0;
 }
 
 /* 3-Step Workflow Index */
@@ -336,12 +252,6 @@
 }
 .to-overview svg {
   transform: rotate(180deg);
-}
-
-@media (max-width: 960px) {
-  .capability-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 600px) {
@@ -399,7 +309,7 @@
   }
   .desk-hero h1 {
     font-size: 46px;
-    margin-top: 20px;
+    margin-top: 8px;
   }
   .desk-lead {
     font-size: 19px;
@@ -413,12 +323,8 @@
   .hero-resources a {
     font-size: 13px;
   }
-  .hero-facts {
-    gap: 6px 14px;
-    font-size: 12px;
-  }
-  .capability-grid {
-    grid-template-columns: 1fr;
+  .desk-shot figcaption {
+    font-size: 13px;
   }
   .workflow-line {
     grid-template-columns: 1fr;
@@ -427,7 +333,6 @@
   .workflow-line code {
     justify-self: start;
   }
-  .capability-section,
   .workflow-index,
   .project-page #quickstart {
     margin-top: 34px;
@@ -437,8 +342,5 @@
   }
   .feature-plate figcaption {
     font-size: 11px;
-  }
-  .desk-edition {
-    font-size: 10.5px;
   }
 }

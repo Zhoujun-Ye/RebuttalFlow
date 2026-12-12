@@ -2,7 +2,9 @@
 
 在项目目录内运行，或把 `--project-dir DIR` 放在命令之前。必须用新的项目目录初始化；旧版 `.rebuttal/` 只读保留，不会自动迁移。
 
-**从 Agent 开始。** 可在空目录先执行 `uvx --from /绝对路径/本地.whl rebuttalflow setup codex --write`。审阅生成的项目配置，在 Codex 中正常确认信任该目录，再启用对应 MCP 工具。安装器不替你信任目录、不取消工具审批，也不改全局设置。无人值守的 `codex exec` 在没有已授权工具策略时可能拒绝调用；进程退出 0 不能证明 MCP 成功。
+**首次使用。** 执行 `uvx rebuttalflow init reviews.md --client codex`，按提示重新打开项目，确认客户端信任与工具权限，使用首条提示词拆解问题。导入不等于分析；没有登记问题时，回复计划会提示先分诊。无需 Agent 时省略 `--client codex`，用 `uvx rebuttalflow ui` 打开本机链接直接起草。安装器不替你信任目录、不取消工具审批，也不改全局设置。无人值守的 `codex exec` 在没有已授权工具策略时可能拒绝调用；进程退出 0 不能证明 MCP 成功。
+
+**本机编辑。** 点击回复旁的编辑图标修改 Markdown，勾选实际回答的问题。预览显示渲染后的字符数和差异；超限可保留完整稿，导出前仍需修正。点击绑定值查看来源，历史按钮对照最近两版。实验漂移或新追问需先复核；编辑期间如有其他写入，先保留自己的修改，关闭并重新对照最新版本。
 
 `rebuttal init notes.json` 可读取本地 OpenReview API v2 的 `{"notes":[...]}`。也支持单个 Note、Python SDK `to_json()` 转出的 Note 列表，以及通过 `details="replies"` 保存的单篇投稿。一个工作区对应一篇论文。导入会从当前官方评审里提取正文、摘要、优缺点、问题和局限等常见字段，保留字段中的原话及匿名评审标识。缺少匿名标识时使用评审 note ID。后续讨论和决定留在原始文件里。自定义表单可先转换为包含 `reviewer_id` 与 `raw_text` 的本地 JSON。[OpenReview Note 格式](https://docs.openreview.net/reference/api-v2/entities/note/fields) · [官方 Python 客户端示例](https://github.com/openreview/openreview-py/blob/master/examples.md)
 
@@ -20,7 +22,7 @@
 | `check [--target R1] [--json]` | 有阻断项则非零退出。按审稿人/公共预算计数，统一换行为 LF 后按 UTF-16 计算。 |
 | `export [--out NEW_DIR] [--format openreview\|one-page-tex] [--target R1]` | 默认检验并导出整个工作区。可重复 `--target` 只准备指定回复。如果选定评审的问题由公共回复覆盖，把 `--target common` 一并加入。 |
 | `ui [--port 0] [--enable-agent-bridge]` | 默认划词只入队。配置 `default_agent` 并启用桥接后，可对含公式的选区提出修改；改稿按原始 Markdown 唯一匹配，须由作者接受。无法唯一定位时仍可留批注。 |
-| `share [--out review-pack.html] [--target R1]` | 导出供导师或合作者批注的 HTML。可重复 `--target` 只分享选择的评审和当前回复。标题显示草稿版本，批注仍用 `feedback import advisor-comments.json` 回收。 |
+| `share [--out review-pack.html] [--target R1]` | 默认导出到 `rebuttal-share/review-pack.html`，自定义路径不自动忽略。可重复 `--target` 只分享选择的评审和当前回复。标题显示草稿版本，批注仍用 `feedback import advisor-comments.json` 回收。 |
 | `feedback import FILE` | 相对路径优先从 `--project-dir` 读取；项目中没有此文件时才查找当前终端目录并提示。下载目录中的文件也可直接使用绝对路径。 |
 
 先保存完整的证据稿（可超长）。只在需要压缩时，用 `review compress-check R1 --candidate short.md` 预检项目目录内的短稿模板，不修改原稿。看 `missing_locked_spans` 和 `removed_bindings`，逐题确认范围和结论；通过后才保存新版本，再运行全局 `check`。隐藏维护入口：`state rebuild` 恢复派生文件；`mcp serve` 为 stdio 入口；`squeeze-check` 保留为兼容别名。

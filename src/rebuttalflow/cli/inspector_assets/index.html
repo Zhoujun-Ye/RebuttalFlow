@@ -1,7 +1,135 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Response desk · RebuttalFlow</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/inspector.css"><script defer src="/katex.min.js"></script><script defer src="/math.js"></script><script type="module" src="/inspector.js"></script></head>
-<body><header><div class="brand"><img alt="" src="/mark.svg" width="32" height="32">RebuttalFlow</div><span class="divider">/</span><span>Response desk</span><button id="reload" class="icon end" title="Refresh workspace" aria-label="Refresh workspace"><svg><use href="/icons.svg#RefreshCw"></use></svg></button></header>
-<main><div class="top"><div><small id="venue"></small><h1 id="project">Workspace</h1></div><div id="lights" aria-label="Preflight checks"></div></div>
-<div class="desk"><section aria-label="Reviews"><h2>Reviews</h2><nav id="tabs" aria-label="Reviewers"></nav><div id="issues"></div><div id="pdf-pane" hidden><button id="close-pdf" aria-label="Close PDF preview">Close preview</button><iframe title="Frozen submission PDF" id="pdf-frame"></iframe></div></section>
-<section class="paper" aria-label="Response"><div class="section-head"><h2 id="target">Response</h2><button class="icon" id="copy" title="Copy checked response" aria-label="Copy checked response" disabled><svg><use href="/icons.svg#Copy"></use></svg></button></div><label class="budget"><span id="count"></span><progress id="budget" max="1" value="0"></progress></label><div id="bindings"></div><article id="response"></article><ul id="findings"></ul></section>
-<section aria-label="Feedback"><h2>Feedback</h2><blockquote id="selection">No passage selected</blockquote><label for="instruction">Revision request</label><textarea id="instruction" rows="4"></textarea><select id="preset" aria-label="Revision preset"><option value="">Quick instruction</option><option>Shorten by 200 characters</option><option>Use a firmer tone</option><option>Add a data citation</option></select><button class="primary" id="queue" disabled>Queue feedback</button><button id="suggest" hidden>Propose edit</button><div id="proposal"></div><div id="comments"></div></section></div></main><p role="status" id="notice"></p></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Response desk · RebuttalFlow</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/inspector.css" />
+    <script defer src="/katex.min.js"></script>
+    <script defer src="/math.js"></script>
+    <script type="module" src="/inspector.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img alt="" src="/mark.svg" width="32" height="32" />RebuttalFlow</div>
+      <span class="divider">/</span><span>Response desk</span
+      ><button id="reload" class="icon end" title="Refresh workspace" aria-label="Refresh workspace">
+        <svg><use href="/icons.svg#RefreshCw"></use></svg>
+      </button>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small id="venue"></small>
+          <h1 id="project">Workspace</h1>
+        </div>
+        <div id="lights" aria-label="Preflight checks"></div>
+      </div>
+      <div id="summary"></div>
+      <div class="desk">
+        <section aria-label="Reviews">
+          <h2>Reviews</h2>
+          <nav id="tabs" aria-label="Reviewers"></nav>
+          <div id="issues"></div>
+          <div id="pdf-pane" hidden>
+            <button id="close-pdf" aria-label="Close PDF preview">Close preview</button
+            ><iframe title="Frozen submission PDF" id="pdf-frame"></iframe>
+          </div>
+        </section>
+        <section class="paper" aria-label="Response">
+          <div class="section-head">
+            <h2 id="target">Response</h2>
+            <div class="tools">
+              <button
+                id="edit"
+                type="button"
+                class="icon"
+                title="Edit Markdown"
+                aria-label="Edit Markdown"
+              >
+                <svg><use href="/icons.svg#PencilLine"></use></svg>
+              </button>
+              <button
+                id="history"
+                type="button"
+                class="icon"
+                title="Compare saved versions"
+                aria-label="Compare saved versions"
+              >
+                <svg><use href="/icons.svg#History"></use></svg>
+              </button>
+              <button
+                class="icon"
+                id="copy"
+                title="Copy checked response"
+                aria-label="Copy checked response"
+                disabled
+              >
+                <svg><use href="/icons.svg#Copy"></use></svg>
+              </button>
+            </div>
+          </div>
+          <label class="budget"
+            ><span id="count"></span><progress id="budget" max="1" value="0"></progress
+          ></label>
+          <div id="bindings"></div>
+          <ul id="findings"></ul>
+          <article id="response"></article>
+          <div id="start" hidden>
+            <h3>No saved response yet</h3>
+            <p id="next"></p>
+            <button class="primary" id="write">Write response</button>
+            <button id="prompt">Copy agent prompt</button>
+          </div>
+        </section>
+        <section aria-label="Feedback">
+          <h2>Feedback</h2>
+          <blockquote id="selection">No passage selected</blockquote>
+          <label for="instruction">Revision request</label><textarea id="instruction" rows="4"></textarea
+          ><select id="preset" aria-label="Revision preset">
+            <option value="">Quick instruction</option>
+            <option>Shorten by 200 characters</option>
+            <option>Use a firmer tone</option>
+            <option>Add a data citation</option></select
+          ><button class="primary" id="queue" disabled>Queue feedback</button
+          ><button id="suggest" hidden>Propose edit</button>
+          <div id="proposal"></div>
+          <div id="comments"></div>
+        </section>
+      </div>
+    </main>
+    <p role="status" id="notice"></p>
+    <dialog id="editor" aria-labelledby="edit-title">
+      <h2 id="edit-title"></h2>
+      <label for="template">Response template · Markdown</label>
+      <textarea rows="10" id="template" spellcheck="false"></textarea>
+      <fieldset id="links"><legend>Questions answered</legend></fieldset>
+      <label id="confirm"
+        ><input type="checkbox" id="reviewed" /> I reviewed the changed evidence and follow-ups.</label
+      >
+      <div id="preview"></div>
+      <div role="alert" class="error" id="edit-error"></div>
+      <div class="actions">
+        <button id="cancel">Cancel</button>
+        <button id="compare">Preview changes</button>
+        <button id="save" class="primary">Save draft</button>
+      </div>
+    </dialog>
+    <dialog id="details" aria-labelledby="detail-title">
+      <div class="section-head">
+        <h2 id="detail-title"></h2>
+        <button
+          id="close-detail"
+          type="button"
+          class="icon"
+          title="Close details"
+          aria-label="Close details"
+        >
+          <svg><use href="/icons.svg#X"></use></svg>
+        </button>
+      </div>
+      <div id="detail-content"></div>
+    </dialog>
+  </body>
+</html>
