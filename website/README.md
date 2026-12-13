@@ -49,6 +49,4 @@ Keep **Settings → Pages → Source** set to **GitHub Actions**. To retry, use
 **Actions → Website → Run workflow** on `main`. Superseded revisions skip deployment.
 Commit public images in `website/public/`; keep private files out of that directory.
 
-`npm run deploy:pages` only updates the legacy `gh-pages` branch. It does not
-publish the live site in Actions mode. Run `node --test tests/support.test.mjs`
-to exercise that fallback and the shared build checks against a local Git remote.
+Run `sh scripts/check-pages.sh` after building to check the Pages output locally.
