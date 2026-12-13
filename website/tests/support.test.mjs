@@ -22,7 +22,9 @@ test("Pages mirrors the build, including new public images, and skips unchanged 
   const git = (...args) => runCommand("git", args, options).trim();
   const publish = () => runCommand("sh", ["scripts/deploy-pages.sh"], options);
   mkdirSync(join(cwd, "scripts"), { recursive: true });
-  copyFileSync(new URL("../scripts/deploy-pages.sh", import.meta.url), join(cwd, "scripts/deploy-pages.sh"));
+  for (const script of ["deploy-pages.sh", "check-pages.sh"]) {
+    copyFileSync(new URL("../scripts/" + script, import.meta.url), join(cwd, "scripts", script));
+  }
   writeFileSync(join(cwd, ".gitignore"), "dist/\n.env\n");
   writeFileSync(join(cwd, "package.json"), JSON.stringify({
     scripts: { typecheck: "true", build: "mkdir -p dist && cp -R public/. dist/" },

@@ -40,11 +40,15 @@ to check the public images at desktop and mobile widths.
 
 ## Publish to GitHub Pages
 
-Run `node --test tests/support.test.mjs` to exercise the deployment script against
-a temporary local Git remote. After the website changes have merged, switch to
-the latest `main` and run `npm run deploy:pages` from `website/`.
+Every push to `main` runs [Website](../.github/workflows/pages.yml), including the
+full CI suite. Only the upstream repository deploys. After all checks pass,
+GitHub Pages publishes the tested `website/dist/` artifact without rebuilding it.
+Pull requests, feature branches and release tags cannot deploy the site.
 
-The script publishes the entire Vite build plus `.nojekyll` to `gh-pages`.
-Commit new public images under `website/public/`; no filename list needs updating.
-Keep private files out of that directory: even ignored files are copied by Vite,
-so deployment stops if it contains untracked files.
+Keep **Settings → Pages → Source** set to **GitHub Actions**. To retry, use
+**Actions → Website → Run workflow** on `main`. Superseded revisions skip deployment.
+Commit public images in `website/public/`; keep private files out of that directory.
+
+`npm run deploy:pages` only updates the legacy `gh-pages` branch. It does not
+publish the live site in Actions mode. Run `node --test tests/support.test.mjs`
+to exercise that fallback and the shared build checks against a local Git remote.
