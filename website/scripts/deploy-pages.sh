@@ -8,21 +8,9 @@ if [ "${main%%[[:space:]]*}" != "$rev" ] || [ -n "$(git status --porcelain -- .)
   echo "Push this revision to main and commit any website changes before deploying." >&2
   exit 1
 fi
-# Vite copies public/ verbatim, including files ignored by Git.
-untracked=$(git ls-files --others -- public)
-if [ -n "$untracked" ]; then
-  echo "Remove or commit untracked files in website/public before deploying." >&2
-  exit 1
-fi
 npm run typecheck
 npm run build
-unsafe=$(find dist -iname .git -o -type l)
-if [ ! -s dist/index.html ] || [ ! -d dist/assets ] || [ ! -s dist/mark.svg ] ||
-   [ ! -s dist/third-party-licenses.txt ] || [ -e dist/inspector ] ||
-   [ -n "$unsafe" ]; then
-  echo "Incomplete or unsafe website build; refusing to publish." >&2
-  exit 1
-fi
+sh scripts/check-pages.sh
 
 # Build the publishing commit in isolation; never switch the source checkout.
 site=$(mktemp -d)

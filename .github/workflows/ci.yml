@@ -1,11 +1,15 @@
 name: CI
 
 on:
-  # Validate feature branches on forks before opening an upstream PR.
+  # Main pushes run this same suite via pages.yml before deployment.
   push:
-    branches: ["**"]
+    branches-ignore: [main]
   pull_request:
   workflow_call:
+    inputs:
+      upload_pages:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -189,6 +193,7 @@ jobs:
         run: |
           npm run typecheck
           npm run build
+          sh scripts/check-pages.sh
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -203,6 +208,12 @@ jobs:
         run: |
           mkdir -p "$UI_ARTIFACT_DIR"
           npm run test:ui 2>&1 | tee "$UI_ARTIFACT_DIR/test.log"
+
+      - name: Upload the verified site
+        if: inputs.upload_pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: website/dist
 
       - name: Upload UI failure diagnostics
         if: failure()
