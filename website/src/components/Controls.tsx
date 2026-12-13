@@ -105,7 +105,7 @@ export function Command({ command }: { command: string }) {
       <Terminal size={17} aria-hidden="true" />
       <code>
         {command.split(/(\s+)/).map((token, i) =>
-          /^(?:python|rebuttal|npm)$/.test(token) || /^-{1,2}[a-z]/.test(token) ? (
+          /^(?:python|rebuttal|npm|uv)$/.test(token) || /^-{1,2}[a-z]/.test(token) ? (
             <span className={token.startsWith("-") ? "cli-flag" : "cli-bin"} key={i}>
               {token}
             </span>
@@ -114,7 +114,7 @@ export function Command({ command }: { command: string }) {
           ),
         )}
       </code>
-      <CopyButton text={command} name={t("Copy command", "复制命令")} />
+      <CopyButton key={command} text={command} name={t("Copy command", "复制命令")} />
     </div>
   );
 }

@@ -28,8 +28,8 @@ export function App() {
     document.title = casePage
       ? "Noise2Same | RebuttalFlow"
       : lang === "en"
-        ? "RebuttalFlow | Evidence-linked OpenReview responses"
-        : "RebuttalFlow | 与实验结果同步的审稿回复";
+        ? "RebuttalFlow | A local workspace for OpenReview rebuttals"
+        : "RebuttalFlow | OpenReview 本地审稿回复工作台";
   }, [casePage, lang]);
   return (
     <LanguageContext.Provider value={lang}>

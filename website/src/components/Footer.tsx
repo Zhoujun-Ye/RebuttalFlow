@@ -16,7 +16,7 @@ export function Footer({ casePage }: { casePage: boolean }) {
         {!casePage && (
           <div className="footer-meta">
             <span>
-              {t("Offline fixture: simulated observations, not paper results.", "离线演练数据为模拟观测，不是论文结果。")}
+              {t("The response desk screenshots use synthetic data.", "审阅台截图使用合成数据。")}
             </span>
             <span>
               {t(
