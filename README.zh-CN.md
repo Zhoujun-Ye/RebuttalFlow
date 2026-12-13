@@ -1,12 +1,11 @@
 <div align="center">
 
-# RebuttalFlow
+# <img src="website/public/mark.svg" alt="" width="34"> RebuttalFlow
 
-**先理清每位审稿人在问什么，再用证据逐条回答。**
+**OpenReview 本地审稿回复工作台**
 
-RebuttalFlow 是为 OpenReview 论文作者设计的本地 Rebuttal 工作台。审稿原话、论文段落、实验结果和合作者批注，都能和回复放在一起看。
-
-可独立使用，也可通过 MCP 接入 **Claude Code、Codex 或 Cursor**。
+审稿人问了什么，哪些证据能回答，合作者建议改哪里，在同一页对照。<br>
+可独立使用，无需 API Key。也可通过 MCP 接入 **Claude Code、Codex 或 Cursor**。
 
 <p>
   <a href="https://pypi.org/project/rebuttalflow/"><img alt="RebuttalFlow 的 PyPI 版本" src="https://img.shields.io/pypi/v/rebuttalflow?style=flat-square"></a>
@@ -14,36 +13,37 @@ RebuttalFlow 是为 OpenReview 论文作者设计的本地 Rebuttal 工作台。
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-24624f?style=flat-square"></a>
 </p>
 
-<a href="#快速开始"><strong>快速开始</strong></a> · <a href="https://zhoujun-ye.github.io/RebuttalFlow/">项目主页</a> · <a href="docs/author-response-guide.md">作者指南</a> · <a href="README.md">English</a>
+<a href="#快速开始"><strong>快速开始</strong></a> · <a href="#作者工作流">核心功能</a> · <a href="https://zhoujun-ye.github.io/RebuttalFlow/">项目主页</a> · <a href="docs/author-response-guide.md">作者指南</a> · <a href="README.md">English</a>
 
 </div>
 
-## RebuttalFlow 能帮你做什么？
+[![三栏审阅台：左侧是审稿原话，中间是带实验数据的回复，右侧是针对选中段落的修改意见](website/public/response-desk.png)](website/public/response-desk.png)
 
-| 回复期间遇到的问题 | 在工作台里怎么处理 |
+<p align="center">
+  <sub>审阅台截图，使用合成数据 · <a href="website/public/review-desk.png">查看同步后的提醒</a> · <a href="website/public/version-history.png">对比两个版本</a></sub>
+</p>
+
+## 作者工作流
+
+| 阶段 | 在 RebuttalFlow 里可以做什么 |
 | --- | --- |
-| **先补哪个实验？** | 按原话登记问题，合并能用同一组实验回答的需求，查看优先级和还没关联回复的问题。 |
-| **证据在哪里？** | 定位投稿 PDF 中的对应段落，检索评审点名的论文，核对发表时间，记录与本文的差异。 |
-| **新会话怎么接着写？** | 跨会话简报列出待答问题、截止时间、每封回复剩余的字符数和未处理的批注。 |
-| **稿子改了什么？** | 在三栏审阅台对照原话、Markdown 回复和批注，预览公式，比较自己或 Agent 保存的两个版本。 |
-| **重跑后哪些回复要改？** | 将数字和表格绑定到 CSV 或 JSON，补跑后一次同步多封回复。点击数值查看来源，复核被标记的结论。 |
-| **压字时删掉了关键对照？** | 先保存完整稿，再检查短稿是否遗漏锁定事实、移除实验绑定或仍然超限，不覆盖原稿。 |
-| **怎么请人挑错？** | 用单文件离线 HTML 收回导师的划词批注。也可准备不含内部笔记的材料，让可选 Agent 从审稿人或领域主席视角提出质疑。 |
-| **追问答全了吗？** | 保留首轮原文并追加追问。提交前检查问题覆盖、匿名风险、格式和跨回复一致性，再导出 Markdown 或单页 TeX 骨架。 |
+| **排优先级** | 按原话记录问题，合并能用同一组实验回答的请求，找出还没有对应回复的问题。 |
+| **查证据** | 定位投稿 PDF 段落，检索审稿人点名的文献，核对发表时间，记录与本文的差异。 |
+| **接续进度** | 新会话先读一份简报，找回截止日期、字符预算、待答问题和未处理的批注。 |
+| **写回复** | 在三栏审阅台对照原话、Markdown 草稿和批注，预览公式，比较自己或 Agent 保存的版本。 |
+| **同步实验** | 将数值和表格绑定到 CSV 或 JSON。补跑后手动同步多封回复，查看数据来源，复核被标记的结论。 |
+| **检查短稿** | 保留完整稿，检查压缩稿是否遗漏锁定事实、移除实验绑定或仍然超限。 |
+| **邀请复核** | 用单文件离线 HTML 收回导师的划词批注。也可让 Agent 在看不到内部笔记的情况下，模拟审稿人或领域主席提出质疑。 |
+| **追问与导出** | 保留首轮原文并追加追问。检查覆盖、匿名风险、格式和跨回复一致性，导出 Markdown 或单页 TeX 骨架。 |
 
-## 三栏审阅台
+### 两个可以自己核对的例子
 
-**左栏**看审稿原话和关联的论文段落，**中栏**写回复、查证据、看字符预算，**右栏**处理针对具体段落的批注。
-
-[![审阅台：检索结果低于基线，R1 和 R3 均需复核](website/public/review-desk.png)](website/public/review-desk.png)
-
-*图中为合成示例：* 补跑后，准确率从 **78.4% 降到 70.0%**，低于 **72.6%** 的基线。执行 `rebuttal metric sync` 后，R1 和 R3 的数字一起更新。由于变化幅度较大，两封回复都要复核后才能导出。**结论该怎么改，由你判断。**
-
-[复现这个例子](examples/lightweight_workspace_demo/README.md) · [用 Noise2Same 公开结果核对示例回复](examples/public_evidence_audit/README.md)
+- **[一组补跑结果影响了哪几封回复？](examples/lightweight_workspace_demo/README.md)** 合成示例里，准确率从 **78.4% 降至 70.0%**，低于 **72.6%** 的基线。执行 `rebuttal metric sync` 后，R1 和 R3 的数字一起更新。这次变化触发了导出拦截，两封回复都要由作者复核。
+- **[每个数据集都支持这句结论吗？](https://zhoujun-ye.github.io/RebuttalFlow/#evidence-audit)** 对照 Noise2Same 的公开论文和评审意见，找出示例回复中说得太满的那句话。[查看案例材料](examples/public_evidence_audit/README.md)
 
 ## 快速开始
 
-要使用图中的编辑器和版本对比，请用 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.11+ 安装仓库最新版。在新的私有论文目录里准备 `reviews.md`，用 `# R1`、`# R2` 等标题分隔评审。
+用 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.11+ 安装仓库最新版。在新的私有论文目录里准备 `reviews.md`，用 `# R1`、`# R2` 等标题分隔评审。
 
 ```sh
 uv tool install git+https://github.com/Zhoujun-Ye/RebuttalFlow.git

@@ -123,7 +123,6 @@ nav,
 .wordmark,
 .brand,
 .repo,
-.section-title,
 .command,
 .footer-top,
 .footer-meta {
@@ -139,7 +138,7 @@ nav,
   gap: 9px;
   font-size: 18px;
   font-weight: 740;
-  font-family: var(--figure-type);
+  font-family: var(--sans);
 }
 .brand img {
   flex: none;
@@ -163,16 +162,18 @@ nav a,
   font-size: 13px;
   color: var(--text-secondary);
 }
-nav a[aria-current="page"] {
+nav a[aria-current] {
   color: var(--accent-hover);
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 6px;
+  font-weight: 650;
 }
 .head-actions {
   gap: 16px;
 }
 .repo {
   gap: 6px;
+  font-weight: 650;
 }
 .menu {
   display: none;
@@ -200,44 +201,11 @@ h1 {
 option {
   background: var(--bg-surface);
 }
-.quick-window,
 .command {
   --term-fg: #e2e8f0;
   --term-muted: #b6c5d7;
   --term-border: #334155;
 }
-.lower {
-  margin: 45px 0;
-}
-.section-title {
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.section-title svg {
-  color: var(--accent-hover);
-  width: 20px;
-}
-.quick-window {
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
-  box-shadow: var(--elevation);
-  background: var(--terminal);
-  color: var(--term-fg);
-  margin: 12px 0;
-  overflow: hidden;
-}
-.quick-window p {
-  font-size: 14px;
-}
-.quick-window p,
-.quick-window .tabs button {
-  color: var(--term-muted);
-}
-.quick-window .tabs button[aria-selected="true"] {
-  background: #334155;
-  color: white;
-}
-.quick-window :focus-visible,
 .command :focus-visible {
   outline-color: #93c5fd;
 }
@@ -246,9 +214,6 @@ option {
   gap: 4px;
   flex-wrap: wrap;
   padding: 10px;
-}
-.quick-window [role="tabpanel"] {
-  padding: 4px 16px 16px;
 }
 .command {
   gap: 10px;
@@ -296,7 +261,13 @@ option {
   }
 }
 .copy-feedback {
-  color: #34d399;
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 3px);
+  padding: 4px 10px;
+  background: var(--terminal-well);
+  border-radius: 4px;
+  color: white;
   font-size: 12px;
 }
 footer {
@@ -372,9 +343,6 @@ footer {
     width: 24px;
     height: 24px;
   }
-  .lower {
-    margin: 30px 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -397,5 +365,6 @@ footer {
   min-height: 36px;
 }
 .lang button[aria-pressed="true"] {
-  color: var(--text-primary);
+  font-weight: 750;
+  color: var(--accent-hover);
 }

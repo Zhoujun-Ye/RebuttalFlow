@@ -34,6 +34,18 @@ export async function verifyInspector(browser,shots){
     await page.locator(".live-number").first().click();
     assert.match(await page.locator("#detail-content").innerText(),/retrieval.csv/);
     await page.locator("#close-detail").click();
+    if(shots){
+      await mkdir(shots,{recursive:true});
+      await select("#response > p");
+      await page.locator("#instruction").fill("Give the accuracy gap in percentage points.");
+      await page.screenshot({path:join(shots,"response-desk.png")});
+      await page.setViewportSize({width:375,height:812});
+      await page.locator('section[aria-label="Feedback"]').screenshot({path:join(shots,"response-note.png")});
+      await page.setViewportSize({width:1280,height:820});
+      await page.locator("#instruction").clear();
+      await page.reload();
+      await page.getByRole("heading",{name:"Response to R1"}).waitFor();
+    }
     const rerun=async value=>{
       await writeFile(join(root,"retrieval.csv"),"condition,accuracy\nbaseline,72.6\nretrieval,"+value+"\n");
       cli("metric","sync");
@@ -44,13 +56,20 @@ export async function verifyInspector(browser,shots){
     await page.getByText("2 blocking checks").waitFor();
     assert(await page.locator("#copy").isDisabled());
     if(shots){
-      await mkdir(shots,{recursive:true});
       await page.screenshot({path:join(shots,"review-desk.png")});
+      await page.setViewportSize({width:375,height:812});
       await page.locator(".paper").screenshot({path:join(shots,"review-reply.png")});
+      await page.setViewportSize({width:1280,height:820});
     }
     await page.locator("#history").click();
     await page.locator("#details .removed").first().waitFor();
     assert.match(await page.locator("#details .diff").innerText(),/78.4/);
+    if(shots){
+      await page.screenshot({path:join(shots,"version-history.png")});
+      await page.setViewportSize({width:375,height:1600});
+      await page.locator("#details").screenshot({path:join(shots,"version-diff.png")});
+      await page.setViewportSize({width:1280,height:820});
+    }
     await page.locator("#close-detail").click();
     await page.locator("#edit").click();
     const template=await page.locator("#template").inputValue();

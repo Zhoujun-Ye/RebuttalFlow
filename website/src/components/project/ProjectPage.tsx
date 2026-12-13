@@ -1,7 +1,25 @@
 import { useState } from "react";
-import { ArrowDown, Github, Maximize2, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  Download,
+  FileSearch,
+  FileCheck2,
+  GitCompare,
+  History,
+  ListChecks,
+  Maximize2,
+  MessageSquareText,
+  PanelsTopLeft,
+  PenLine,
+  RefreshCw,
+  Rows3,
+  Scissors,
+  Terminal,
+} from "lucide-react";
 import { useText } from "../../data/i18n";
-import { site } from "../../data/site";
+import { Panel, Tabs } from "../Controls";
 import { QuickstartCard } from "../QuickstartCard";
 import "../../styles/project.css";
 
@@ -11,118 +29,229 @@ const editable = new URL(
   import.meta.url,
 ).href;
 
+function DeskGallery() {
+  const t = useText();
+  const [selected, setSelected] = useState(0);
+  const views = [
+    {
+      icon: PanelsTopLeft,
+      name: t("Response desk", "写稿批注"),
+      desktop: "response-desk.png",
+      mobile: "response-note.png",
+      size: [351, 434],
+      caption: t(
+        "An author selects a passage in the reply to R1 and asks for the accuracy gap in percentage points.",
+        "作者选中给 R1 的回复，批注要求写清准确率相差多少个百分点。",
+      ),
+    },
+    {
+      icon: RefreshCw,
+      name: t("Evidence sync", "证据同步"),
+      desktop: "review-desk.png",
+      mobile: "review-reply.png",
+      size: [351, 621],
+      caption: t(
+        "A rerun drops accuracy from 78.4% to 70.0%, below the 72.6% baseline. After sync, R1 and R3 need review.",
+        "补跑后准确率从 78.4% 降至 70.0%，低于 72.6% 的基线。同步后，R1 和 R3 都需复核。",
+      ),
+    },
+    {
+      icon: GitCompare,
+      name: t("Version history", "版本对比"),
+      desktop: "version-history.png",
+      mobile: "version-diff.png",
+      size: [339, 636],
+      caption: t(
+        "The saved versions show where the number changed. The author still needs to revise the conclusion.",
+        "两个已保存版本标出了数字变化的位置。结论是否需要改写，仍由作者判断。",
+      ),
+    },
+  ];
+  const view = views[selected];
+  const full = import.meta.env.BASE_URL + view.desktop;
+  const expand = t("Open full screenshot", "查看完整截图");
+  const sample = t("Synthetic example", "合成示例");
+  return (
+    <div className="desk-shot">
+      <div className="gallery-bar">
+        <Tabs
+          id="desk"
+          label={t("Response desk screenshots", "审阅台截图")}
+          options={views.map(({ icon: Icon, name }) => (
+            <>
+              <Icon size={16} />
+              {name}
+            </>
+          ))}
+          selected={selected}
+          onSelect={setSelected}
+        />
+        <span className="gallery-label">{sample}</span>
+      </div>
+      <Panel id="desk" selected={selected}>
+        <figure>
+          <a href={full} target="_blank" rel="noreferrer" aria-label={expand} title={expand}>
+            <Maximize2 size={16} />
+            <picture>
+              <source
+                media="(max-width: 599px)"
+                srcSet={import.meta.env.BASE_URL + view.mobile}
+                width={view.size[0]}
+                height={view.size[1]}
+              />
+              <img src={full} width="1280" height="820" alt={view.name} />
+            </picture>
+          </a>
+          <figcaption>
+            <b>FIG. 01<span> / {sample}</span></b>
+            {view.caption}
+          </figcaption>
+        </figure>
+      </Panel>
+    </div>
+  );
+}
+
+function Workflow() {
+  const t = useText();
+  const steps = [
+    [
+      ListChecks,
+      t("Prioritize shared questions", "梳理问题与优先级"),
+      t(
+        "Keep the original quotes. Group requests that one experiment could answer and spot questions with no linked reply.",
+        "保留审稿原话，合并能用同一组实验回答的需求，找出还没关联回复的问题。",
+      ),
+    ],
+    [
+      FileSearch,
+      t("Trace the evidence", "追溯论文与文献"),
+      t(
+        "Link a passage in the submitted PDF. Look up papers cited by reviewers and record how your work differs.",
+        "定位投稿 PDF 中的对应段落，检索评审提到的文献，记录与本文的差异。",
+      ),
+    ],
+    [
+      History,
+      t("Resume a session", "接续上次进度"),
+      t(
+        "Start a new session with the open questions, deadlines, character budgets and unresolved comments in one brief.",
+        "换个会话，仍能用一份简报找回待答问题、截止日期、字符预算和未处理的批注。",
+      ),
+    ],
+    [
+      PenLine,
+      t("Draft beside the review", "对照原话写稿"),
+      t(
+        "Edit Markdown alongside the review and feedback. Preview equations and compare your edits with previous versions.",
+        "一边看原话和批注，一边编辑 Markdown，预览公式，对比自己或 Agent 保存的版本。",
+      ),
+    ],
+    [
+      Rows3,
+      t("Update linked results", "同步多封回复"),
+      t(
+        "Bind numbers and tables to CSV or JSON. Run metric sync after a rerun and recheck claims against the new values.",
+        "把数值和表格绑定到 CSV 或 JSON。补跑后手动同步，再对照新数据复核结论。",
+      ),
+    ],
+    [
+      Scissors,
+      t("Check a shorter draft", "检查压缩稿"),
+      t(
+        "Keep the full answer. Check a shorter candidate for lost facts, removed bindings and character limits before saving.",
+        "保留完整稿。保存短稿前，检查是否遗漏锁定事实、移除实验绑定或超过字数限制。",
+      ),
+    ],
+    [
+      MessageSquareText,
+      t("Invite a second reading", "请人挑错"),
+      t(
+        "Collect comments on specific passages via offline HTML. An optional agent can critique replies without your internal notes.",
+        "用离线 HTML 收回导师的划词批注。也可让 Agent 在不读取内部笔记的情况下模拟审稿。",
+      ),
+    ],
+    [
+      FileCheck2,
+      t("Handle follow-ups and export", "处理追问并导出"),
+      t(
+        "Add follow-ups, check coverage and formatting, then export Markdown or a TeX skeleton locally. Only you submit.",
+        "保留首轮原文，追加追问，检查覆盖和格式。本地导出 Markdown 或 TeX 骨架，由你本人提交。",
+      ),
+    ],
+  ] as const;
+  return (
+    <section className="workflow-index" id="contributions">
+      <span className="band-kicker">{t("Author workflow", "作者工作流")}</span>
+      <h2>{t("From the first review to the final reply", "从收到评审到交付终稿")}</h2>
+      <ol>
+        {steps.map(([Icon, title, body]) => (
+          <li className="workflow-line" key={title}>
+            <Icon size={20} aria-hidden="true" />
+            <div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function ProjectPage() {
   const t = useText();
   const [detail, setDetail] = useState(1);
   return (
     <div className="project-page">
       <section className="desk-hero" id="overview">
-        <h1>RebuttalFlow</h1>
+        <h1>
+          Rebuttal<em>Flow</em>
+        </h1>
         <p className="desk-lead">
           {t(
-            "Your experiments changed. Did your rebuttal?",
-            "实验结果变了，你的审稿回复改对了吗？",
+            "A local workspace for OpenReview rebuttals",
+            "OpenReview 本地审稿回复工作台",
           )}
         </p>
         <p className="desk-sub">
           {t(
-            "Sync results across OpenReview replies, see what changed and recheck your claims before submitting. Work locally, with or without a coding agent.",
-            "同步多封回复里的实验结果，逐处查看变化，在提交前复核结论。可独立在本机使用，也可搭配编程 Agent。",
+            "Organize reviewer questions, link replies to evidence and review edits together.",
+            "梳理问题，对照证据写稿，和合作者审阅。",
+          )}
+          <br />
+          {t(
+            "Use it solo or with Claude Code, Codex or Cursor.",
+            "可选接入 Claude Code、Codex 或 Cursor。",
           )}
         </p>
         <div className="hero-resources">
           <a className="desk-action" href="#quickstart">
-            <Terminal size={16} />
+            <Terminal size={17} />
             {t("Quickstart", "快速开始")}
           </a>
-          <a className="desk-secondary" href={site.repository}>
-            <Github size={16} />
-            GitHub
+          <a className="desk-secondary" href="#evidence-audit">
+            <BookOpen size={16} />
+            {t("Read case study", "查看公开案例")}
           </a>
         </div>
       </section>
-      <figure className="desk-shot">
-        <figcaption>
-          {t(
-            "Synthetic rerun: 78.4% to 70.0%, below the 72.6% baseline. After sync, R1 and R3 both need review.",
-            "合成示例：补跑后准确率从 78.4% 降至 70.0%，低于 72.6% 的基线。同步后，R1 和 R3 都需复核。",
-          )}
-        </figcaption>
-        <a href={import.meta.env.BASE_URL + "review-desk.png"} target="_blank" rel="noreferrer">
-          <picture>
-            <source
-              media="(max-width: 599px)"
-              srcSet={import.meta.env.BASE_URL + "review-reply.png"}
-            />
-            <img
-              src={import.meta.env.BASE_URL + "review-desk.png"}
-              width="1280"
-              height="820"
-              alt={t(
-                "Response desk showing the changed retrieval result and review warning",
-                "审阅台中的检索结果变化与复核提示",
-              )}
-            />
-          </picture>
-        </a>
-      </figure>
-
-      <QuickstartCard />
-      <section className="workflow-index" id="contributions">
-        <span className="band-kicker">{t("Author workflow", "作者工作流")}</span>
-        <h2>{t("From the first review to the last rerun", "从收到评审到最后一次补跑")}</h2>
-        {[
-          [
-            "01",
-            t("Find shared questions", "找到共性问题"),
-            t(
-              "Group related questions from different reviewers. Check the original quotes and decide which comparisons would answer both.",
-              "把不同审稿人的相关问题放在一起，对照原话，判断哪些问题可以用同一组实验来回答。",
-            ),
-            "review plan R1",
-          ],
-          [
-            "02",
-            t("Recheck the claim", "复核结论"),
-            t(
-              "After a rerun, sync bound CSV or JSON values. Compare versions and revise any conclusion that no longer fits the evidence.",
-              "补跑后同步绑定的 CSV 或 JSON，对比两个版本，修正不再符合证据的结论。",
-            ),
-            "metric sync",
-          ],
-          [
-            "03",
-            t("Get a second reading", "请合作者复核"),
-            t(
-              "Bring passage-level comments back from an offline HTML file, or prepare a blind critique without internal notes. Only the author submits the local Markdown or TeX export.",
-              "三栏审阅台对照原话与草稿；离线 HTML 的划词批注可导回。隔离红队不读取内部笔记。Markdown 或 TeX 仅本地导出，由作者提交。",
-            ),
-            "share",
-          ],
-        ].map(([num, title, body, cmd]) => (
-          <div className="workflow-line" key={cmd}>
-            <div className="workflow-step">
-              <span className="step-num">{num}</span>
-              <h3>{title}</h3>
-            </div>
-            <p>{body}</p>
-            <code>{cmd}</code>
-          </div>
-        ))}
-      </section>
-
+      <DeskGallery />
+      <Workflow />
       <section className="case-intro" id="capabilities">
-        <h2>{t("Does the result hold on every dataset?", "所有数据集上的结果都支持这句话吗？")}</h2>
+        <span className="band-kicker">{t("Public case study", "公开案例")} / Noise2Same</span>
+        <h2>{t("Does the result hold on every dataset?", "每个数据集都支持这句结论吗？")}</h2>
         <p>
           {t(
-            "A public paper, two reviewer questions and one counterexample. Compare an illustrative draft with the published results. This is an evidence exercise, not an automatic verdict.",
-            "一篇公开论文，两条评审意见，一个反例。对照论文表格复核示例草稿。这是证据核对练习，不是工具自动给出的科学结论。",
+            "Two reviewer questions, one draft and a counterexample in the published results. Check the draft against the paper, one row at a time.",
+            "两条评审意见，一份示例草稿，论文表格中却有一个反例。逐行对照公开结果，看看哪句话需要改。",
           )}
         </p>
         <a href="#evidence-audit">
-          {t("Read the Noise2Same case study", "查看 Noise2Same 公开案例")}
+          {t("Compare the evidence", "对照原文核查")} <ArrowRight size={16} />
         </a>
       </section>
+      <QuickstartCard />
       <figure id="architecture" className="feature-plate">
         <div className="plate-selector" role="group" aria-label={t("Figure detail", "功能图局部")}>
           {[
@@ -198,14 +327,14 @@ export function ProjectPage() {
             <b>FIG. 02</b> {t("The rebuttal workspace", "审稿回复工作区")}
           </span>
           <a href={editable} download="rebuttalflow-features.excalidraw">
-            <Maximize2 size={13} />
+            <Download size={13} />
             {t("Editable figure", "可编辑源图")}
           </a>
         </figcaption>
       </figure>
 
       <a className="to-overview" href="#overview">
-        <ArrowDown size={14} />
+        <ArrowUp size={14} />
         {t("Back to overview", "返回概览")}
       </a>
     </div>

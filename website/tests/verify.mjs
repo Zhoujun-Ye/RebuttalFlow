@@ -76,13 +76,22 @@ async function projectPage(p, width, lang) {
     }
   }
   assert.equal(await project.locator("#example").count(), 0);
-  const desk = project.locator(".desk-shot img");
-  await desk.evaluate(img => img.decode());
-  assert.match(await desk.evaluate(img => img.currentSrc), width < 600 ? /review-reply.png/ : /review-desk.png/);
-  assert.match(await project.locator(".desk-shot").innerText(), /78.4%.*70.0%/);
-  assert.match(await p.locator('meta[property="og:image"]').getAttribute("content"), /RebuttalFlow\/review-desk.png/);
-  assert.equal(await project.locator("#contributions .workflow-line").count(), 3);
-  const caseLink = project.locator('a[href="#evidence-audit"]');
+  const gallery = project.locator(".desk-shot");
+  const desk = gallery.locator("img");
+  const views = [["response-desk", "response-note"], ["review-desk", "review-reply"], ["version-history", "version-diff"]];
+  for (const [i, [full, detail]] of views.entries()) {
+    if (i) await gallery.getByRole("tab", { selected: true }).press("ArrowRight");
+    assert.equal(await gallery.getByRole("tab", { selected: true }).getAttribute("id"), "desk-tab-" + i);
+    await desk.evaluate(img => img.decode());
+    assert.ok((await desk.evaluate(img => img.currentSrc)).endsWith((width < 600 ? detail : full) + ".png"));
+    assert.ok((await gallery.locator("figure a").getAttribute("href")).endsWith(full + ".png"));
+    if (i === 1) assert.match(await gallery.innerText(), /78.4%.*70.0%/);
+    await layout(p);
+  }
+  await gallery.getByRole("tab").first().click();
+  assert.match(await p.locator('meta[property="og:image"]').getAttribute("content"), /RebuttalFlow\/response-desk.png/);
+  assert.equal(await project.locator("#contributions .workflow-line").count(), 8);
+  const caseLink = project.locator('.hero-resources a[href="#evidence-audit"]');
   assert.equal(await caseLink.count(), 1);
   if (!(await caseLink.isVisible())) await p.locator(".menu").click();
   await caseLink.click();
@@ -215,7 +224,15 @@ try {
       await p.locator('.hero-resources a[href="#quickstart"]').click();
       await p.locator("#quickstart").waitFor();
       assert.equal(await p.locator("#quickstart [role=tab]").count(), 3);
-      assert.match(await p.locator("#quickstart > .command code").innerText(), /^uv tool install git\+https:\/\/github.com\/Zhoujun-Ye\/RebuttalFlow.git$/);
+      const commands = p.locator("#quickstart .command");
+      assert.equal(await commands.count(), 3);
+      assert.match(await commands.first().locator("code").innerText(), /^uv tool install git\+https:\/\/github.com\/Zhoujun-Ye\/RebuttalFlow.git$/);
+      assert.equal(await commands.last().locator("code").innerText(), "rebuttal ui");
+      for (const command of [commands.first(), commands.last()]) {
+        await command.locator("button").click();
+        assert.equal(await p.evaluate(() => navigator.clipboard.readText()), await command.locator("code").textContent());
+        copies++;
+      }
       await p.locator("#quickstart select").selectOption("");
       assert.doesNotMatch(await p.locator("#modes-panel code").innerText(), /--client/);
       await p.locator("#quickstart select").selectOption("cursor");
@@ -243,7 +260,7 @@ try {
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  assert.equal(copies, 18);
+  assert.equal(copies, 30);
   console.log(
     copies + " Quickstart clipboard checks; project and public case checks; 0 console/runtime/HTTP errors; 0 external requests.",
   );
