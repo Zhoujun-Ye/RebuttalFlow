@@ -8,8 +8,21 @@ if [ "${main%%[[:space:]]*}" != "$rev" ] || [ -n "$(git status --porcelain -- .)
   echo "Push this revision to main and commit any website changes before deploying." >&2
   exit 1
 fi
+# Vite copies public/ verbatim, including files ignored by Git.
+untracked=$(git ls-files --others -- public)
+if [ -n "$untracked" ]; then
+  echo "Remove or commit untracked files in website/public before deploying." >&2
+  exit 1
+fi
 npm run typecheck
 npm run build
+unsafe=$(find dist -iname .git -o -type l)
+if [ ! -s dist/index.html ] || [ ! -d dist/assets ] || [ ! -s dist/mark.svg ] ||
+   [ ! -s dist/third-party-licenses.txt ] || [ -e dist/inspector ] ||
+   [ -n "$unsafe" ]; then
+  echo "Incomplete or unsafe website build; refusing to publish." >&2
+  exit 1
+fi
 
 # Build the publishing commit in isolation; never switch the source checkout.
 site=$(mktemp -d)
@@ -24,9 +37,10 @@ else
   rc=$?
   [ "$rc" -eq 2 ] || exit "$rc"
 fi
-cp -R dist/index.html dist/mark.svg dist/third-party-licenses.txt dist/assets "$site/"
+# Mirror the complete Vite output, including root images and nested public assets.
+cp -R dist/. "$site/"
 touch "$site/.nojekyll"
-git -C "$site" add -A
+git -C "$site" add -Af
 if git -C "$site" diff --cached --quiet; then
   echo "This build is already published."
   exit 0
